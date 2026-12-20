@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.6.1",APP_DATE="20. dec 2026";
+var APP_VERSION="3.6.2",APP_DATE="20. dec 2026";
 var CHANGES=[
+ ["3.6.2","20. dec 2026",["Samsung Health: kun træninger, du selv har startet, kommer med. Automatisk registrerede som \u201dGang (auto)\u201d og \u201dAnden træning (auto)\u201d springes over","Automatiske træninger, der allerede var kommet ind, bliver fjernet igen ved næste hentning"]],
  ["3.6.1","20. dec 2026",["Android: træninger fra Samsung Health hentes nu også i baggrunden, cirka en gang i timen, så widgets følger med","Android: du får en besked på telefonen, når en ny træning er kommet ind i kalenderen"]],
  ["3.6.0","20. dec 2026",["Android: hent dine træninger fra Samsung Health. Tryk Tilslut under Profil","Træningerne kommer selv ind i kalenderen med tid, distance, kalorier og puls","De bliver lagt på din egen type, når der er en, der passer, fx Løb eller Styrke"]],
  ["3.5.0","20. dec 2026",["\u201dÅret der gik\u201d under Profil: dit træningsår i seks skærme med animationer, lydeffekter og musik","Se antal træninger, din favorit, stærkeste måned, længste streak og yndlingsdag","Lyden kan slås fra på højttaler-knappen øverst"]],
@@ -3274,6 +3275,10 @@ function mapType(cat,label){var L=(typeof TYPES==="object"&&TYPES)||[],c=CAT[cat
   return ""}
 function status(m){state.msg=m;put("trainHealth",state);busy=false;var s=document.querySelector("[data-hstat]");if(s)s.textContent=text();var b=document.querySelector("[data-health]");if(b)b.textContent=state.on?"Hent nu":"Tilslut"}
 function text(){if(busy)return"Henter træninger…";if(state.msg)return state.msg;return state.on?"Tilsluttet":"Hent dine træninger automatisk"}
+/* kun træninger, du selv har startet: automatisk registrerede (fx "Gang (auto)") tages ikke med.
+   Når telefonen ikke oplyser, hvordan træningen er startet, springes gåture og "Anden træning" over. */
+function isAuto(s){if(s.method===2)return true;if(/\bauto/i.test(s.title||""))return true;
+  if(s.method===1||s.method===3)return false;return s.cat==="other"||s.cat==="walk"}
 window.__healthFail=function(code){
   if(code==="quiet"){busy=false;return}
   if(code==="perm")state.on=false;
@@ -3282,11 +3287,17 @@ window.__healthFail=function(code){
 window.__healthData=function(b64){var arr;
   try{arr=JSON.parse(decodeURIComponent(escape(atob(b64))))}catch(e){status("Kunne ikke læse data fra Health Connect");return}
   if(typeof DX!=="object"||!DX.add){status("Kunne ikke gemme træningerne");return}
-  var seen=get("trainHealthSeen",{}),added=0,news=[];
+  var seen=get("trainHealthSeen",{}),added=0,gone=0,skip=0,news=[];
   arr.sort(function(a,b){return a.start-b.start}).forEach(function(s){
-    if(!s||!s.id||seen[s.id]||!(s.end>s.start))return;
+    if(!s||!s.id||!(s.end>s.start))return;
     var d=new Date(s.start),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
     var tag="kl. "+("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2),items=DX.list(k);
+    if(isAuto(s)){skip++;
+      /* er den kommet ind tidligere, fjernes den igen */
+      var old=null;items.forEach(function(x){if(!old&&x.log&&x.log.n&&x.log.n.indexOf("Samsung Health")===0&&x.log.n.indexOf(tag)>-1)old=x});
+      if(old){DX.remove(k,old.slot);gone++}
+      seen[s.id]=k;return}
+    if(seen[s.id])return;
     /* findes den allerede (fx hentet på en anden enhed), springes den over */
     if(items.some(function(x){return x.log&&x.log.n&&x.log.n.indexOf("Samsung Health")===0&&x.log.n.indexOf(tag)>-1})){seen[s.id]=k;return}
     var min=(s.end-s.start)/60000;if(min<3){seen[s.id]=k;return}
@@ -3303,13 +3314,14 @@ window.__healthData=function(b64){var arr;
     var slot=-1;items.forEach(function(x){if(slot<0&&tid&&x.t===tid&&(x.s==="p"||(x.s===1&&!x.log)))slot=x.slot});
     if(slot>=0)DX.set(k,slot,{s:1,log:log});else DX.add(k,{t:tid,s:1,log:log});
     seen[s.id]=k;added++;news.push((t?t.n:(s.label||"Træning"))+" · "+parts.slice(tid||!s.label?1:2).join(" · "))});
-  put("trainHealthSeen",seen);state.on=true;state.last=Date.now();
+  put("trainHealthSeen",seen);state.on=true;state.last=Date.now();state.fix=2;
+  if(gone&&!added){try{if(typeof save==="function")save();DX.save();if(typeof render==="function")render()}catch(e){}}
   if(added){try{if(typeof save==="function")save();DX.save();if(typeof render==="function")render()}catch(e){}
     /* besked på telefonen, når træningen er kommet ind af sig selv */
     if(!manual&&Android.healthNotify){try{Android.healthNotify(added===1?"Ny træning i kalenderen":added+" nye træninger i kalenderen",added===1?news[0]:news.slice(-4).join("\n"))}catch(e){}}}
-  var dt=new Date();status((added?added+(added===1?" ny træning hentet":" nye træninger hentet"):"Ingen nye træninger")+" · "+("0"+dt.getHours()).slice(-2)+"."+("0"+dt.getMinutes()).slice(-2))};
+  var dt=new Date();status((added?added+(added===1?" ny træning hentet":" nye træninger hentet"):"Ingen nye træninger")+(gone?" · "+gone+" automatiske fjernet":"")+" · "+("0"+dt.getHours()).slice(-2)+"."+("0"+dt.getMinutes()).slice(-2))};
 function run(interactive){if(busy)return;busy=true;manual=interactive;lastTry=Date.now();
-  var since=state.last?state.last-3*864e5:0,s=document.querySelector("[data-hstat]");if(s)s.textContent=text();
+  var since=(state.last&&state.fix===2)?state.last-3*864e5:0,s=document.querySelector("[data-hstat]");if(s)s.textContent=text();
   try{if(interactive)Android.healthConnect(String(since));else Android.healthSync(String(since))}catch(e){status("Kunne ikke hente træninger")}
   setTimeout(function(){if(busy&&Date.now()-lastTry>=59000){if(manual)status("Ingen svar fra Health Connect");else busy=false}},60000)}
 /* punkt under Profil */
