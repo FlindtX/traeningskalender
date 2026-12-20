@@ -480,7 +480,7 @@ h1 span{font-weight:400;color:#fff;opacity:.75}
 
 .pm-wrap .cls{box-shadow:none!important}
 /* tab bar */
-#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:6px;padding:6px;width:auto;border-radius:999px}
+#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:6px;padding:6px;width:auto;border-radius:999px}
 #tabs button{flex:none;height:auto;padding:11px 22px;border:0;border-radius:999px;background:none;color:#fff;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;box-shadow:none}
 #tabs button.on{background:var(--lgon);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
 #cele,#splash{z-index:100}
@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.6.2",APP_DATE="20. dec 2026";
+var APP_VERSION="3.6.3",APP_DATE="20. dec 2026";
 var CHANGES=[
+ ["3.6.3","20. dec 2026",["Menubaren i bunden er rykket ned, så den sidder lige over skærmens kant"]],
  ["3.6.2","20. dec 2026",["Samsung Health: kun træninger, du selv har startet, kommer med. Automatisk registrerede som \u201dGang (auto)\u201d og \u201dAnden træning (auto)\u201d springes over","Automatiske træninger, der allerede var kommet ind, bliver fjernet igen ved næste hentning"]],
  ["3.6.1","20. dec 2026",["Android: træninger fra Samsung Health hentes nu også i baggrunden, cirka en gang i timen, så widgets følger med","Android: du får en besked på telefonen, når en ny træning er kommet ind i kalenderen"]],
  ["3.6.0","20. dec 2026",["Android: hent dine træninger fra Samsung Health. Tryk Tilslut under Profil","Træningerne kommer selv ind i kalenderen med tid, distance, kalorier og puls","De bliver lagt på din egen type, når der er en, der passer, fx Løb eller Styrke"]],
