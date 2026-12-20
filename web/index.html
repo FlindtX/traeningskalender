@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.4.2",APP_DATE="20. dec 2026";
+var APP_VERSION="3.5.0",APP_DATE="20. dec 2026";
 var CHANGES=[
+ ["3.5.0","20. dec 2026",["\u201dÅret der gik\u201d under Profil: dit træningsår i seks skærme med animationer, lydeffekter og musik","Se antal træninger, din favorit, stærkeste måned, længste streak og yndlingsdag","Lyden kan slås fra på højttaler-knappen øverst"]],
  ["3.4.2","20. dec 2026",["Android: widgets har fået indstillinger – baggrund til og fra, gennemsigtighed og lyse eller mørke farver. Hold fingeren på en widget og vælg Indstillinger"]],
  ["3.4.1","20. dec 2026",["Android: når du vælger widget, kan du nu se, hvordan hver widget ser ud"]],
  ["3.4.0","20. dec 2026",["Log ind med Google i Android-appen, så telefon, tablet og web deler de samme data","Android: ny widget \u201dUgens træning\u201d i tre størrelser med dagens pas og hvor mange du har klaret i ugen","Android: kalender-widgetten og app-ikonet har fået det nye udseende","Android: \u201dSøg efter opdateringer\u201d under Profil – appen henter selv nye versioner"]],
@@ -3062,6 +3063,181 @@ document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.targe
   var td=it.td.map(function(x){return {t:x.t,d:!!x.d}});td.splice(i,1);DX.set(selK,slot,{td:td});commit()}},true);
 document.addEventListener("keydown",function(ev){if(ev.key!=="Enter"||!ev.target||ev.target.id!=="tdin")return;ev.preventDefault();var b=document.querySelector("#dayinfo [data-taddgo]");if(!b)return;
  if(ev.target.value.trim())addName(+b.getAttribute("data-taddgo"),ev.target.value);focusIn()},true);
+})();
+</script>
+<style id="wrp-css">
+#wrp{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#17181A;color:#FDFDFF;font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#wrp[hidden]{display:none}
+#wrp *{box-sizing:border-box}
+#wrp .wblob{position:absolute;border-radius:50%;background:currentColor;opacity:.1;animation:wfloat 8s ease-in-out infinite alternate;pointer-events:none}
+#wrp .wtop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 0;display:flex;gap:5px;z-index:3;pointer-events:none}
+#wrp .wseg{flex:1;height:4px;border-radius:2px;background:rgba(127,127,127,.4);overflow:hidden}
+#wrp .wseg i{display:block;height:100%;width:0;background:currentColor;border-radius:2px}
+#wrp .wbtns{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 28px);display:flex;gap:8px;z-index:4}
+#wrp .wbtn{width:44px;height:44px;padding:0;margin:0;border-radius:50%;border:0;background:rgba(127,127,127,.28);color:inherit;display:flex;align-items:center;justify-content:center;box-shadow:none}
+#wrp .wsl{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 86px) 28px calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;gap:24px;z-index:2}
+#wrp .wmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0}
+#wrp .wa{animation:wup .75s cubic-bezier(.2,.9,.25,1.2) both}
+#wrp .wpop{animation:wpop .8s cubic-bezier(.2,.9,.25,1.3) both}
+#wrp .wk{font-size:26px;font-weight:700;line-height:1.2}
+#wrp .wsub{font-size:22px;font-weight:600;line-height:1.3}
+#wrp .wbig{font-size:min(168px,42vw);line-height:.9;font-weight:900;letter-spacing:-.05em}
+#wrp .wh{margin:0;font-weight:900;letter-spacing:-.03em;line-height:1;text-transform:none;color:inherit}
+#wrp .wtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#wrp .wtile{background:#26272B;border-radius:22px;padding:18px}
+#wrp .wtile b{display:block;font-size:36px;font-weight:900;line-height:1.1}
+#wrp .wtile small{display:block;font-size:15px;color:#C9CBD0;margin-top:4px}
+#wrp .wcta{height:60px;width:100%;margin:0;border:0;border-radius:30px;background:#C9FC01;color:#17181A;font:800 18px "Inter",Roboto,sans-serif;box-shadow:none}
+#wrp .wghost{height:52px;width:100%;margin:0;border:0;border-radius:26px;background:transparent;color:inherit;font:700 17px "Inter",Roboto,sans-serif;box-shadow:none}
+#wrp .wbar{height:14px;border-radius:7px;background:rgba(23,24,26,.14);overflow:hidden}
+#wrp .wbar i{display:block;height:100%;width:0;border-radius:7px;background:#17181A;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+#wrp .wcols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;align-items:end;height:200px}
+#wrp .wcols i{display:block;height:0;border-radius:7px;background:#D9D9D4;transition:height .9s cubic-bezier(.2,.8,.2,1.15)}
+#wrp .wcols i.on{background:#DC2A08}
+#wrp .wdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#wrp .wdots span{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:800}
+#wrp .wdots u{display:flex;width:40px;height:40px;align-items:center;justify-content:center;text-decoration:none}
+#wrp .wdots i{display:block;border-radius:50%;background:#FDFDFF;transform:scale(0);transition:transform .6s cubic-bezier(.2,.9,.25,1.5)}
+#wrp .wdots i.on{background:#C9FC01}
+#wrp canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#wrp .wring circle{stroke-dasharray:2388;stroke-dashoffset:2388;animation:wdraw 1.3s .2s cubic-bezier(.4,0,.2,1) forwards}
+#wrp .wring polyline{stroke-dasharray:900;stroke-dashoffset:900;animation:wdraw .9s 1.2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes wup{from{opacity:0;transform:translateY(42px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes wpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes wfloat{from{transform:translate(0,0) scale(1)}to{transform:translate(34px,-46px) scale(1.25)}}
+@keyframes wdraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#wrp .wa,#wrp .wpop,#wrp .wblob{animation:none}#wrp .wring circle,#wrp .wring polyline{animation:none;stroke-dashoffset:0}#wrp .wbar i,#wrp .wcols i,#wrp .wdots i{transition:none}}
+</style>
+<script>
+/* ---- Året der gik: årsoverblik med animationer, lydeffekter og musik ---- */
+(function(){
+var RED="#DC2A08",LIME="#C9FC01",INK="#17181A",WH="#FDFDFF";
+var MON=["Januar","Februar","Marts","April","Maj","Juni","Juli","August","September","Oktober","November","December"];
+var DAY=["mandag","tirsdag","onsdag","torsdag","fredag","lørdag","søndag"],DL=["M","T","O","T","F","L","S"];
+var still=false;try{still=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function fmt(n,dec){return dec?n.toFixed(dec).replace(".",","):String(Math.round(n))}
+
+/* ---------- tal fra dine egne data ---------- */
+function year(){var n=new Date();return n.getMonth()<=1?n.getFullYear()-1:n.getFullYear()}
+function stats(Y){
+  var S={y:Y,total:0,days:0,byType:{},byMon:[0,0,0,0,0,0,0,0,0,0,0,0],byDay:[0,0,0,0,0,0,0],weeks:{},goals:0};
+  var D=(typeof done==="object"&&done)||{},TY=(typeof types==="object"&&types)||{},X=window.DX;
+  var keys={};Object.keys(D).forEach(function(k){keys[k]=1});
+  try{if(X&&X.raw)Object.keys(X.raw()).forEach(function(k){keys[k]=1})}catch(e){}
+  var jan1=new Date(Y,0,1),off=(jan1.getDay()+6)%7;
+  Object.keys(keys).forEach(function(k){var p=k.split("-");if(+p[0]!==Y)return;
+    var list=[];try{list=X&&X.list?X.list(k):[]}catch(e){list=[]}
+    if(!list.length&&D[k])list=[{t:TY[k]||"",s:D[k]}];
+    var n=0;list.forEach(function(x){if(x.s!==1)return;n++;S.byType[x.t||""]=(S.byType[x.t||""]||0)+1});
+    if(!n)return;
+    var dt=new Date(Y,p[1]-1,+p[2]);S.total+=n;S.days++;S.byMon[dt.getMonth()]+=n;S.byDay[(dt.getDay()+6)%7]+=n;
+    S.weeks[Math.floor((Math.round((dt-jan1)/864e5)+off)/7)]=1});
+  var run=0,best=0;for(var w=0;w<54;w++){if(S.weeks[w]){run++;if(run>best)best=run}else run=0}
+  S.streak=best;
+  var now=new Date(),end=(now.getFullYear()===Y)?now:new Date(Y,11,31);
+  S.perWeek=S.total/Math.max(1,Math.round((end-jan1)/864e5+1)/7);
+  S.types=Object.keys(S.byType).map(function(id){var t=(typeof T==="function")?T(id):null;return{n:t?t.n:"Træning",c:S.byType[id]}}).sort(function(a,b){return b.c-a.c});
+  S.bm=0;S.byMon.forEach(function(v,i){if(v>S.byMon[S.bm])S.bm=i});
+  S.bd=0;S.byDay.forEach(function(v,i){if(v>S.byDay[S.bd])S.bd=i});
+  try{if(typeof GOALS==="object"&&typeof geff==="function")S.goals=GOALS.filter(function(g){return geff(g)&&(!g.d||String(g.d).split("-")[0]==Y)}).length}catch(e){}
+  return S}
+
+/* ---------- lyd: alt laves i koden, ingen lydfiler ---------- */
+var AC=null,master=null,music=null,sfx=null,loop=null,nextT=0,step=0,muted=false;
+try{muted=localStorage.getItem("trainWrapMute")==="1"}catch(e){}
+function audio(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    try{AC=new C();master=AC.createGain();master.gain.value=muted?0:1;var cp=AC.createDynamicsCompressor();master.connect(cp);cp.connect(AC.destination);
+      music=AC.createGain();music.gain.value=0;music.connect(master);sfx=AC.createGain();sfx.gain.value=.55;sfx.connect(master)}catch(e){AC=null;return null}}
+  if(AC.state==="suspended"){try{AC.resume()}catch(e){}}return AC}
+function tone(f,t,dur,type,vol,dest,f2){var o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+var nbuf=null;
+function noise(t,dur,vol,f0,f1,dest,q){if(!nbuf){nbuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  var s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf;fl.type="bandpass";fl.Q.value=q||1;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)}
+var FX={
+  whoosh:function(){if(!audio())return;noise(AC.currentTime,.4,.5,300,4200,sfx,1.2)},
+  tick:function(){if(!audio())return;tone(900+Math.random()*500,AC.currentTime,.035,"square",.05,sfx)},
+  land:function(){if(!audio())return;var t=AC.currentTime;[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,t+i*.02,.7,"triangle",.16,sfx)});tone(130.81,t,.5,"sine",.3,sfx,65)},
+  pop:function(i){if(!audio())return;tone(392*Math.pow(1.122,i),AC.currentTime,.16,"sine",.16,sfx)},
+  fanfare:function(){if(!audio())return;var t=AC.currentTime;[523.25,659.25,783.99,1046.5,1318.5,1568].forEach(function(f,i){tone(f,t+i*.09,.5,"triangle",.17,sfx)});noise(t+.5,1.1,.2,5000,9000,sfx,.7)}};
+/* baggrundsmusik: fire akkorder i ring, 112 slag i minuttet */
+var CH=[[110,220,261.63,329.63],[87.31,174.61,220,261.63],[130.81,261.63,329.63,392],[98,196,246.94,293.66]];
+function sched(){if(!AC||!loop)return;var sp=60/112/2;
+  while(nextT<AC.currentTime+.35){var bar=Math.floor(step/8)%4,s=step%8,c=CH[bar],t=nextT;
+    if(s===0||s===4)tone(150,t,.22,"sine",.5,music,42);
+    if(s%2===1)noise(t,.05,.12,7000,9000,music,.8);
+    if(s===0||s===3||s===6)tone(c[0],t,.3,"triangle",.3,music);
+    tone(c[1+(s%3)]*(s%4<2?2:4),t,.22,"triangle",.11,music);
+    if(s===0)for(var i=1;i<4;i++)tone(c[i],t,sp*8,"sine",.06,music);
+    nextT+=sp;step++}}
+function musicOn(){if(!audio()||loop)return;nextT=AC.currentTime+.08;step=0;music.gain.cancelScheduledValues(AC.currentTime);music.gain.setValueAtTime(.0001,AC.currentTime);music.gain.exponentialRampToValueAtTime(.5,AC.currentTime+1.2);loop=setInterval(sched,100);sched()}
+function musicOff(){if(loop){clearInterval(loop);loop=null}if(AC&&music){try{music.gain.cancelScheduledValues(AC.currentTime);music.gain.setValueAtTime(music.gain.value,AC.currentTime);music.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.4)}catch(e){}
+  setTimeout(function(){if(!loop&&AC){try{AC.suspend()}catch(e){}}},600)}}
+function setMute(m){muted=m;try{localStorage.setItem("trainWrapMute",m?"1":"0")}catch(e){}if(master)master.gain.value=m?0:1}
+
+/* ---------- skærmene ---------- */
+var el=null,S=null,idx=0,slides=[],timers=[],raf=0,segT=0,segStart=0,DUR=7500,conf=null;
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function clear(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);cancelAnimationFrame(segT);if(conf){cancelAnimationFrame(conf);conf=null}}
+function a(d){return ' style="animation-delay:'+d+'ms"'}
+function sizeFor(s,steps){var n=String(s).length;for(var i=0;i<steps.length;i++)if(n<=steps[i][0])return steps[i][1];return steps[steps.length-1][1]}
+function countUp(node,to,ms,dec){if(!node)return;if(still){node.textContent=fmt(to,dec);return}
+  var t0=performance.now(),last=0;(function f(now){var p=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-p,3);node.textContent=fmt(to*e,dec);
+    if(now-last>75&&p<1){last=now;FX.tick()}
+    if(p<1)raf=requestAnimationFrame(f);else{node.textContent=fmt(to,dec);FX.land()}})(t0)}
+function build(){var t=S.types[0],bm=MON[S.bm],out=[];
+  if(!S.total){return[{bg:INK,fg:WH,html:'<div class="wmid"><div class="wk wa">'+S.y+'</div><div role="heading" aria-level="1" class="wh wa" style="animation-delay:120ms;font-size:44px">Ingen træninger endnu</div><div class="wsub wa"'+a(260)+'>Når du har gennemført dit første pas i år, kan du se dit år her.</div></div><button class="wcta wa" data-w="close">Luk</button>'}]}
+  out.push({bg:RED,fg:WH,html:'<div class="wmid" style="gap:30px"><svg class="wring" width="190" height="190" viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="380" fill="none" stroke="'+WH+'" stroke-width="110" transform="rotate(-90 512 512)"/><polyline points="232,562 346,562 410,460 474,676 766,396" fill="none" stroke="'+LIME+'" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/></svg><div role="heading" aria-level="1" class="wh wa" style="animation-delay:500ms;font-size:min(60px,15vw);animation-delay:500ms">Dit træningsår '+S.y+'</div><div class="wsub wa"'+a(750)+'>Se hvad du nåede, pas for pas.</div></div><button class="wcta wa"'+a(1000)+' data-w="next">Vis mit år</button>',hold:true});
+  out.push({bg:INK,fg:WH,html:'<div class="wmid"><div class="wk wa">Du gennemførte</div><div class="wbig wpop" style="animation-delay:200ms;color:'+LIME+';animation-delay:200ms" data-n="total">0</div><div role="heading" aria-level="1" class="wh wa" style="animation-delay:500ms;font-size:40px;animation-delay:500ms">'+(S.total===1?"træning":"træninger")+' i '+S.y+'</div></div><div class="wtiles"><div class="wtile wa"'+a(1500)+'><b data-n="days">0</b><small>aktive dage</small></div><div class="wtile wa"'+a(1650)+'><b data-n="pw">0</b><small>træninger pr. uge</small></div></div>',
+    run:function(){later(function(){countUp(el.querySelector('[data-n=total]'),S.total,1300)},350);later(function(){countUp(el.querySelector('[data-n=days]'),S.days,700);el.querySelector('[data-n=pw]').textContent=fmt(S.perWeek,1)},1700)}});
+  var top=S.types.slice(0,4),mx=top[0].c;
+  out.push({bg:LIME,fg:INK,html:'<div class="wmid"><div class="wk wa">Din favorit var</div><div role="heading" aria-level="1" class="wh wpop" style="font-size:'+sizeFor(t.n,[[6,92],[9,70],[13,52],[99,40]])+'px;animation-delay:200ms">'+esc(t.n)+'</div><div class="wsub wa"'+a(600)+'>'+t.c+(t.c===1?' træning':' træninger')+', '+Math.round(t.c/S.total*100)+' % af dit år</div></div><div style="display:flex;flex-direction:column;gap:16px">'+top.map(function(x,i){return'<div class="wa"'+a(800+i*120)+'><div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:6px"><span>'+esc(x.n)+'</span><span>'+x.c+'</span></div><div class="wbar"><i data-w="'+Math.max(4,Math.round(x.c/mx*100))+'"></i></div></div>'}).join("")+'</div>',
+    run:function(){later(FX.land,350);[].forEach.call(el.querySelectorAll(".wbar i"),function(b,i){later(function(){b.style.width=b.getAttribute("data-w")+"%";FX.pop(i)},1000+i*160)})}});
+  var mm=Math.max.apply(null,S.byMon)||1;
+  out.push({bg:WH,fg:INK,html:'<div class="wmid"><div class="wk wa">Din stærkeste måned</div><div role="heading" aria-level="1" class="wh wpop" style="color:'+RED+';font-size:'+sizeFor(bm,[[5,104],[7,80],[99,60]])+'px;animation-delay:200ms">'+bm+'</div><div class="wsub wa"'+a(600)+'>'+S.byMon[S.bm]+(S.byMon[S.bm]===1?' træning':' træninger')+'</div></div><div><div class="wcols" role="img" aria-label="Træninger pr. måned">'+S.byMon.map(function(v,i){return'<i'+(i===S.bm?' class="on"':'')+' data-h="'+Math.round(v/mm*100)+'"></i>'}).join("")+'</div><div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin-top:8px;text-align:center;font-size:13px;font-weight:700">'+MON.map(function(m,i){return'<span style="color:'+(i===S.bm?RED:"#55585E")+'">'+m.charAt(0)+'</span>'}).join("")+'</div></div>',
+    run:function(){later(FX.land,350);[].forEach.call(el.querySelectorAll(".wcols i"),function(b,i){later(function(){b.style.height=Math.max(3,+b.getAttribute("data-h"))+"%";if(i%2===0)FX.pop(i/2)},700+i*70)})}});
+  var dm=Math.max.apply(null,S.byDay)||1;
+  out.push({bg:RED,fg:WH,html:'<div class="wmid"><div class="wk wa">Din længste streak</div><div class="wpop" style="display:flex;align-items:baseline;gap:12px;animation-delay:200ms"><div class="wbig" data-n="streak">0</div><div role="heading" aria-level="1" class="wh" style="font-size:48px">'+(S.streak===1?"uge":"uger")+'</div></div><div class="wsub wa" style="animation-delay:600ms;font-size:24px;animation-delay:600ms">i træk med mindst én træning</div></div><div style="display:flex;flex-direction:column;gap:14px"><div class="wa" style="animation-delay:1300ms;font-size:24px;font-weight:800;animation-delay:1300ms">Din yndlingsdag er '+DAY[S.bd]+'</div><div class="wdots" role="img" aria-label="Træninger pr. ugedag">'+S.byDay.map(function(v,i){var z=Math.round(12+v/dm*28);return'<span><u><i'+(i===S.bd?' class="on"':'')+' style="width:'+z+'px;height:'+z+'px"></i></u>'+DL[i]+'</span>'}).join("")+'</div></div>',
+    run:function(){later(function(){countUp(el.querySelector('[data-n=streak]'),S.streak,900)},350);[].forEach.call(el.querySelectorAll(".wdots i"),function(b,i){later(function(){b.style.transform="scale(1)";FX.pop(i)},1500+i*110)})}});
+  out.push({bg:INK,fg:WH,html:'<div class="wmid" style="gap:22px"><div role="heading" aria-level="1" class="wh wa" style="font-size:min(56px,14vw)">'+S.y+' i tal</div><div class="wtiles"><div class="wtile wpop"'+a(250)+'><b style="color:'+LIME+'">'+S.total+'</b><small>'+(S.total===1?"træning":"træninger")+'</small></div><div class="wtile wpop"'+a(400)+'><b>'+S.days+'</b><small>aktive dage</small></div><div class="wtile wpop"'+a(550)+'><b>'+S.streak+'</b><small>ugers streak</small></div><div class="wtile wpop"'+a(700)+'><b>'+S.goals+'</b><small>mål nået</small></div></div><div class="wa" style="animation-delay:950ms;font-size:20px;line-height:1.35;font-weight:600;color:#C9CBD0;animation-delay:950ms">Favorit: '+esc(t.n)+'. Stærkeste måned: '+bm.toLowerCase()+'.</div></div><div style="display:flex;flex-direction:column;gap:10px"><button class="wcta wa"'+a(1200)+' data-w="again">Se igen</button><button class="wghost wa"'+a(1300)+' data-w="close">Luk</button></div>',hold:true,
+    run:function(){later(function(){FX.fanfare();confetti()},300);[0,1,2,3].forEach(function(i){later(function(){FX.pop(i+2)},300+i*150)})}});
+  return out}
+function confetti(){if(still||!el)return;var cv=el.querySelector("canvas");if(!cv)return;var W=cv.width=el.clientWidth,H=cv.height=el.clientHeight,g=cv.getContext("2d"),cols=[LIME,WH,"#F42902"],P=[];
+  for(var i=0;i<130;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3.5,s:5+Math.random()*7,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,c:cols[i%3]});
+  var t0=performance.now();(function f(now){g.clearRect(0,0,W,H);var live=false;P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y<H+20)live=true;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});
+    if(live&&now-t0<7000)conf=requestAnimationFrame(f);else{g.clearRect(0,0,W,H);conf=null}})(t0)}
+var ICO={x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  on:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/></svg>',
+  off:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'};
+function show(i,quiet){clear();idx=i;var s=slides[i];el.style.background=s.bg;el.style.color=s.fg;
+  var segs="";for(var k=0;k<slides.length;k++)segs+='<div class="wseg"><i style="width:'+(k<i?100:0)+'%"></i></div>';
+  el.innerHTML='<div class="wblob" style="width:260px;height:260px;left:-90px;top:12%"></div><div class="wblob" style="width:180px;height:180px;right:-60px;bottom:18%;animation-delay:-3s"></div><canvas></canvas>'
+    +'<div class="wtop" aria-hidden="true">'+(slides.length>1?segs:"")+'</div><div class="wbtns"><button class="wbtn" data-w="mute" aria-label="'+(muted?"Slå lyd til":"Slå lyd fra")+'">'+(muted?ICO.off:ICO.on)+'</button><button class="wbtn" data-w="close" aria-label="Luk">'+ICO.x+'</button></div>'
+    +'<div class="wsl">'+s.html+'</div>';
+  if(!quiet)FX.whoosh();if(s.run)s.run();
+  var bar=el.querySelectorAll(".wseg i")[i];
+  if(bar){if(s.hold||still){bar.style.width="100%"}else{segStart=performance.now();(function f(now){var p=Math.min(1,(now-segStart)/DUR);bar.style.width=(p*100)+"%";if(p<1)segT=requestAnimationFrame(f);else if(idx<slides.length-1)show(idx+1)})(segStart)}}}
+function open(){S=stats(year());slides=build();
+  if(!el){el=document.createElement("div");el.id="wrp";el.setAttribute("role","dialog");el.setAttribute("aria-label","Året der gik");document.body.appendChild(el);
+    el.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-w]"),w=b&&b.getAttribute("data-w");
+      if(w==="close"){close();return}
+      if(w==="mute"){setMute(!muted);b.innerHTML=muted?ICO.off:ICO.on;b.setAttribute("aria-label",muted?"Slå lyd til":"Slå lyd fra");return}
+      if(w==="again"){show(0);return}
+      if(w==="next"||e.clientX>el.clientWidth*.33){if(idx<slides.length-1)show(idx+1)}else if(idx>0)show(idx-1)});
+    ["touchstart","touchmove","touchend"].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()},{passive:true})})}
+  el.hidden=false;audio();musicOn();show(0)}
+function close(){clear();musicOff();if(el){el.hidden=true;el.innerHTML=""}}
+document.addEventListener("visibilitychange",function(){if(document.hidden&&el&&!el.hidden)close()});
+/* punkt under Profil */
+if(typeof drawPg==="function"){var _dpW=drawPg;drawPg=function(){var r=_dpW.apply(this,arguments);try{
+    var b=document.getElementById("pgbody"),hd=b&&b.querySelector(".prof-hd");
+    if(hd&&!b.querySelector("[data-wrapped]"))hd.insertAdjacentHTML("afterend",'<div class="pm-list" style="margin-bottom:12px"><div class="pm-row line"><button class="pm-r1 ach-hd" data-wrapped="1"><span class="pm-em">🎉</span><span class="pm-tx"><b>Året der gik</b><small>Dit træningsår '+year()+' med musik og animationer</small></span><span class="ach-chev">›</span></button></div></div>')}catch(e){}return r}}
+document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-wrapped]");if(t){e.stopPropagation();open()}},true);
+var pg=document.getElementById("pg");
+if(pg&&window.MutationObserver)new MutationObserver(function(){if(pg.hidden&&el&&!el.hidden)close()}).observe(pg,{attributes:true,attributeFilter:["hidden"]});
+window.__openWrapped=open;
 })();
 </script>
 </body>
