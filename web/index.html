@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.7.1",APP_DATE="20. dec 2026";
+var APP_VERSION="3.7.2",APP_DATE="20. dec 2026";
 var CHANGES=[
+ ["3.7.2","20. dec 2026",["Tallene fra Samsung Health og knappen \u201dVis rute\u201d står nu under hver træning i dagens liste under kalenderen"]],
  ["3.7.1","20. dec 2026",["Samsung Health: en træning, du selv har registreret, bliver ikke længere lagt ind en gang til","Dubletter, der allerede er opstået, fjernes automatisk. Dine egne tal beholdes"]],
  ["3.7.0","20. dec 2026",["Android: ruten fra dine løb kan nu vises på dagens side. Tryk \u201dVis rute\u201d og giv lov i Health Connect","Vælger du at dele alle ruter, kommer de selv med fremover"]],
  ["3.6.4","20. dec 2026",["Android: appen hedder nu \u201dTræning\u201d på hjemmeskærmen"]],
@@ -3269,15 +3270,26 @@ function draw(){try{if(typeof cur!=="string"||!cur||typeof DX!=="object"||sh.que
       if(routes[key])extra=routeSvg(routes[key]);
       else if(has[key]&&ids[key]&&can)extra='<button data-hroute="'+esc(ids[key])+'" data-hkey="'+esc(key)+'" style="display:block;margin:8px 0 4px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--K,#14100E);color:#fff;font:600 14px Inter,Roboto,sans-serif">Vis rute</button>';
       return'<div>'+(t?'<b>'+esc(t.n)+'</b> · ':'')+esc(d)+extra+'</div>'}).join("")+'</div>')}catch(e){}}
-function redraw(){var c=sh.querySelector("[data-hcard]");if(c)c.remove();draw()}
+/* det samme under hver træning i dagens liste under kalenderen */
+var di=document.getElementById("dayinfo");
+function drawList(){try{if(!di||typeof selK!=="string"||!selK||typeof DX!=="object")return;
+  var items=DX.list(selK),routes=rd("trainRoutes"),has=rd("trainRouteHas"),ids=rd("trainHealthIds"),can=window.Android&&Android.healthRoute;
+  [].forEach.call(di.querySelectorAll(".dx-it"),function(it){if(it.querySelector("[data-hrow]"))return;var b=it.querySelector("[data-dxe]"),row=it.querySelector(".dx-r");if(!b||!row)return;
+    var x=items[+b.getAttribute("data-dxe")];if(!x||x.s!==1||!x.log||!x.log.n||x.log.n.indexOf("Samsung Health")!==0)return;
+    var key=selK+"@"+((x.log.n.match(/kl\. \d\d\.\d\d/)||[""])[0]),extra="";
+    if(routes[key])extra=routeSvg(routes[key]);
+    else if(has[key]&&ids[key]&&can)extra='<button data-hroute="'+esc(ids[key])+'" data-hkey="'+esc(key)+'" style="display:block;margin:8px 0 2px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--K,#14100E);color:#fff;font:600 14px Inter,Roboto,sans-serif">Vis rute</button>';
+    row.insertAdjacentHTML("afterend",'<div data-hrow="1" style="margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--mute)">'+esc(x.log.n)+extra+'</div>')})}catch(e){}}
+if(di)new MutationObserver(drawList).observe(di,{childList:true});
+function redraw(){var c=sh.querySelector("[data-hcard]");if(c)c.remove();draw();if(di){[].forEach.call(di.querySelectorAll("[data-hrow]"),function(n){n.remove()});drawList()}}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-hroute]");if(!b)return;e.stopPropagation();pend=b.getAttribute("data-hkey");b.textContent="Henter rute…";
   try{Android.healthRoute(b.getAttribute("data-hroute"))}catch(x){b.textContent="Kunne ikke hente ruten"}},true);
-window.__healthRoute=function(id,b64){var b=sh.querySelector('[data-hkey="'+pend+'"]');
+window.__healthRoute=function(id,b64){var b=document.querySelector('[data-hkey="'+pend+'"]');
   if(!b64||!pend){if(b)b.textContent="Ruten blev ikke delt. Tryk for at prøve igen";return}
   try{var pts=JSON.parse(atob(b64));if(!pts||pts.length<2)throw 0;var r=rd("trainRoutes");r[pend]=pts;localStorage.setItem("trainRoutes",JSON.stringify(r));redraw();
     /* har du givet lov til alle ruter, hentes de andre med næste gang */
     if(window.__healthRefetch)setTimeout(window.__healthRefetch,1200)}catch(e){if(b)b.textContent="Ingen rute i denne træning"}};
-new MutationObserver(draw).observe(sh,{childList:true});draw();window.__healthCard=redraw;
+new MutationObserver(draw).observe(sh,{childList:true});draw();drawList();window.__healthCard=redraw;
 })();
 </script>
 <script>
