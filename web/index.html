@@ -1717,7 +1717,7 @@ render=function(){_r();try{wsync()}catch(e){}};
 /* ---- Google-login og synkronisering (Firebase) ---- */
 var FB_CFG={apiKey:"AIzaSyCBoNew5p5Yn-px2xLJQdzMaBfu9Lv9tWg",authDomain:"traeningskalender-d8f39.firebaseapp.com",projectId:"traeningskalender-d8f39",storageBucket:"traeningskalender-d8f39.firebasestorage.app",messagingSenderId:"495958392692",appId:"1:495958392692:web:17f918638a8c96ace97621"};
 (function(){
-if(!FB_CFG.apiKey||window.Android)return;
+if(!FB_CFG.apiKey)return;
 var dev=localStorage.getItem("trainDev");if(!dev){dev=Math.random().toString(36).slice(2);localStorage.setItem("trainDev",dev)}
 var user=null,db=null,unsub=null,status="",applying=false,timer=null,ready=null;
 function lts(){return +localStorage.getItem("trainUpd")||0}
@@ -1753,7 +1753,11 @@ function onAuth(u){user=u;if(unsub){unsub();unsub=null}
     unsub=ref.onSnapshot(function(sn){if(!sn.exists||sn.metadata.hasPendingWrites)return;var d=sn.data();if(d.dev===dev)return;
       if(d.updated>lts()){apply(JSON.parse(d.data));setTs(d.updated);status="Opdateret fra en anden enhed ✓";ui()}})
   }).catch(function(){status="Kunne ikke synkronisere";ui()})}
+/* Android-appen: Googles eget login giver et token, som Firebase logger ind med */
+window.__googleToken=function(t){init().then(function(){return firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t))}).catch(function(){status="Login mislykkedes";ui()})};
+window.__googleFail=function(m){status=m||"";ui()};
 function signIn(){status="Logger ind…";ui();
+  if(window.Android){if(Android.googleSignIn){try{Android.googleSignIn()}catch(e){status="Login mislykkedes";ui()}}else{status="Installér den nyeste APK for at logge ind";ui()}return}
   init().then(function(){var pr=new firebase.auth.GoogleAuthProvider();
     return firebase.auth().signInWithPopup(pr).catch(function(e){
       if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"))return firebase.auth().signInWithRedirect(pr);
@@ -2071,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.3.0",APP_DATE="6. nov 2026";
+var APP_VERSION="3.4.0",APP_DATE="20. dec 2026";
 var CHANGES=[
+ ["3.4.0","20. dec 2026",["Log ind med Google i Android-appen, så telefon, tablet og web deler de samme data","Android: ny widget \u201dUgens træning\u201d i tre størrelser med dagens pas og hvor mange du har klaret i ugen","Android: kalender-widgetten og app-ikonet har fået det nye udseende","Android: \u201dSøg efter opdateringer\u201d under Profil – appen henter selv nye versioner"]],
  ["3.3.0","6. nov 2026",["\u201d+ Tilføj øvelse\u201d under hver træning i dagens boks – skriv en øvelse eller tryk på et forslag","Fjern en øvelse fra dagen med ✕, mens du tilføjer"]],
  ["3.2.0","6. nov 2026",["Måling pr. øvelse: vælg sæt × gentagelser × kg, tid, distance eller din egen enhed for hver øvelse","Sæt flueben ved en øvelse, så står sidste gangs tal klar – ret dem med + og −","\u201dNy rekord\u201d-mærke, når du slår din bedste","Har en øvelse tal i navnet, fx \u201d10 × 3 bænk 33kg\u201d, kan appen flytte dem over i målingen, så øvelsen bare hedder \u201dBænk\u201d","Under Udvikling → Programmer har hver øvelse sin egen graf og rekord"]],
  ["3.1.2","4. nov 2026",["Stimen ved årstallet har samme højde som \u201d+ Program\u201d og flugter med den i top og bund"]],
