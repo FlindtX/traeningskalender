@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.9.1",APP_DATE="21. dec 2026";
+var APP_VERSION="3.9.2",APP_DATE="21. dec 2026";
 var CHANGES=[
+ ["3.9.2","21. dec 2026",["Ny skabelon: Den fynske udfordring 2027 med alle tre halvmaratoner, Lillebælt 8. maj, De 3 Broer 19. juni og HCA 26. september","Nedtrapning før hvert løb og en rolig uge efter"]],
  ["3.9.1","21. dec 2026",["Ny skabelon under + Nyt program: Halvmaraton med 3 løb om ugen, mandag, torsdag og søndag","Du ser hele planen, før den lægges i kalenderen"]],
  ["3.9.0","21. dec 2026",["Ny måde at lave programmer på under Udvikling → Programmer: vælg mål, byg din uge, og rul den ud helt frem til målet","Se hele planen uge for uge, og ret en uge eller et enkelt pas","En rettelse kan gælde kun den dag, alle samme ugedage fremover eller resten af fasen","Spring en uge over, kopiér en uge, eller gør den til en let uge"]],
  ["3.8.0","21. dec 2026",["Android: 16 nye beskeder om dagens plan, streak, mål, opsummeringer, rekorder og opmuntring","Styr dem under Profil → Notifikationer: slå hver besked til og fra, og vælg stille tid","Appen sender højst tre beskeder om dagen"]],
@@ -3640,7 +3641,7 @@ function gen(pl){var W=[],N=pl.weeks,tN=(pl.taper&&pl.goal&&N>=6)?2:0,nG=0,gi=0,
     var km=0;ses.forEach(function(s){if(s.u==="km"&&s.val)km+=s.val});
     W.push({w:w,cal:cal,start:addD(pk(pl.start),cal*7),easy:ez,taper:tp<1,ses:ses,km:km});if(!ez&&tp===1)gi++;cal++}
   return W}
-function phases(pl){var N=pl.weeks,tN=(pl.taper&&pl.goal&&N>=6)?2:0;if(!pl.goal||N<12)return[{n:"Hele programmet",from:0,to:N-1,c:"#14100E"}];
+function phases(pl){if(pl.ph&&pl.ph.length)return pl.ph.filter(function(p){return p.to>=p.from});var N=pl.weeks,tN=(pl.taper&&pl.goal&&N>=6)?2:0;if(!pl.goal||N<12)return[{n:"Hele programmet",from:0,to:N-1,c:"#14100E"}];
   var b=N-tN,a=Math.round(b*0.42),o=Math.round(b*0.47),r=[{n:"Grundform",from:0,to:a-1,c:"#14100E"},{n:"Opbygning",from:a,to:a+o-1,c:"#DC2A08"},{n:"Top",from:a+o,to:b-1,c:"#8A1A05"}];
   if(tN)r.push({n:"Ned",from:b,to:N-1,c:"#C9FC01"});return r.filter(function(p){return p.to>=p.from})}
 function phaseOf(pl,w){return phases(pl).filter(function(p){return w>=p.from&&w<=p.to})[0]}
@@ -3664,6 +3665,31 @@ function tplHalf(pl,goalDow){var N=pl.weeks,run=((typeof TYPES==="object"?TYPES:
     w=N-1;pl.one[w+"|0"]={val:5,items:[],note:"Roligt"};pl.one[w+"|1"]={val:4,items:[],note:"Roligt. 4 × 20 sek. hurtigt, så benene er friske"};
     if(goalDow===6)pl.one[w+"|2"]={val:21.1,items:[],note:"Løbsdag: halvmaraton"};
     else{pl.one[w+"|2"]={del:1};pl.add[w]=[{dow:goalDow,t:run,u:"km",val:21.1,items:[],note:"Løbsdag: halvmaraton"}];if(goalDow<=3)pl.one[w+"|1"]={del:1};if(goalDow===0)pl.one[w+"|0"]={del:1}}}
+  return pl}
+
+/* ---------- skabelon: Den fynske udfordring 2027, tre halvmaratoner ---------- */
+var FYN=[/* [mandag, torsdag, søndag, torsdagens type, ugens art] · art: 1 let, 2 nedtrapning, 3 restitution, L/B/H løbsuge */
+[4,5,8,"s"],[4,5,9,"f"],[4.5,5.5,10,"s"],[3.5,4,7,"r",1],[4.5,5.5,10,"f"],[5,6,11,"s"],[5,6,12,"f"],[4,5,9,"r",1],
+[5,6.5,12,"t3"],[5.5,6.5,13,"i4"],[5.5,7,14,"t3"],[4.5,5.5,10,"r",1],[6,7,14,"i4"],[6,7.5,15,"t4"],[6,7.5,16,"i5"],[5,6,12,"r",1],
+[6.5,8,17,"t4"],[6.5,8,18,"h2"],[6,6,12,"k",2],[5,4,0,"p","L"],
+[0,4,8,"r",3],[5,6,12,"f"],[6,7,15,"t4"],[6.5,8,17,"i5"],[6,6,10,"k",2],[5,4,0,"p","B"],
+[0,4,8,"r",3],[5,6,12,"f"],[6,7,14,"t4"],[6.5,8,16,"i5"],[7,8.5,17,"t5"],[5.5,6.5,12,"r",1],[7,9,18,"i5"],[7.5,9,19,"t5"],[7.5,9.5,18,"h2"],[6,7,14,"r",1],
+[8,10,20,"h3"],[8,9,18,"h3"],[6,6,12,"k",2],[5,4,21.1,"p","H"]];
+var FYNR={L:"Lillebælt Halvmarathon",B:"Fynske Bank De 3 Broer",H:"HCA Marathon, halvmaraton"};
+function tplFyn(pl){var N=pl.weeks,off=40-N,run=((typeof TYPES==="object"?TYPES:[]).filter(function(t){return /løb|run/i.test(t.n)})[0]||TYPES[0]).id,w;
+  pl.tmpl=[{dow:0,t:run,u:"km",val:4,items:[]},{dow:3,t:run,u:"km",val:5,items:[]},{dow:6,t:run,u:"km",val:8,items:[]}];
+  pl.grow=0;pl.str=false;pl.easy=false;pl.taper=true;pl.adj=[];pl.one={};pl.add={};pl.easyW={};pl.skip=[];
+  var TN={s:"Roligt. Slut med 4 × 20 sek. hurtigt",f:"Fartleg: 6 × 1 min hurtigt, 2 min roligt imellem",r:"Roligt hele vejen",k:"3 × 1 km i halvmaraton-tempo, 2 min roligt imellem",p:"Roligt. 4 × 20 sek. hurtigt, så benene er friske"};
+  for(w=0;w<N;w++){var r=FYN[Math.max(0,w+off)],c=r[3],k=r[4]||0,tn=TN[c]||(c.charAt(0)==="t"?"Tempo: de midterste "+c.charAt(1)+" km i halvmaraton-tempo":c.charAt(0)==="i"?"Intervaller: "+c.charAt(1)+" × 1 km hurtigt, 2 min roligt imellem":"Halvmaraton-tempo: 3 × "+c.charAt(1)+" km, 3 min roligt imellem");
+    var sn=k===1?"Roligt. Let uge":k===2?"Roligt. Sidste lange løb før løbet":k===3?"Roligt. Kun hvis benene er klar":r[2]>=17?"Langt løb. De sidste 3 km i halvmaraton-tempo":"Langt og roligt";
+    pl.one[w+"|0"]=r[0]?{val:r[0],items:[],note:k===3?"Roligt":"Roligt, så du kan tale undervejs"}:{del:1};
+    pl.one[w+"|1"]={val:r[1],items:[],note:tn};
+    if(k==="H")pl.one[w+"|2"]={val:21.1,items:[],note:"Løbsdag: "+FYNR.H};
+    else if(FYNR[k]){pl.one[w+"|2"]={del:1};pl.add[w]=[{dow:5,t:run,u:"km",val:21.1,items:[],note:"Løbsdag: "+FYNR[k]}]}
+    else pl.one[w+"|2"]={val:r[2],items:[],note:sn};
+    pl.easyW[w]=k?1:0}
+  var a=19-off,b=25-off;
+  pl.ph=[{n:"Mod Lillebælt",from:0,to:a,c:"#14100E"},{n:"Mod De 3 Broer",from:Math.max(0,a+1),to:b,c:"#DC2A08"},{n:"Mod HCA",from:Math.max(0,b+1),to:N-1,c:"#8A1A05"}];
   return pl}
 
 /* ---------- læg planen i kalenderen (kun fra i dag og frem; gennemførte pas røres ikke) ---------- */
@@ -3694,6 +3720,7 @@ function vGoal(){var gs=goals(),h=head("Trin 1 af 3",1,false)+'<div class="pt" r
   return h+'<div style="flex:1"></div><button class="gh" data-a="go" data-v="tpl">Start fra en skabelon</button><button class="cta" data-a="go" data-v="week">Næste</button>'}
 function vTpl(){var g=goalOf(cur),n=g?weeksTo(g,cur.start):16;
   return head("Skabeloner",0,true)+'<div class="pt" role="heading" aria-level="1">Start fra en skabelon</div><div class="sub">'+(g?"Skabelonen tilpasses dit mål "+esc(g.n)+", som er om "+n+" uger.":"Uden et mål bliver programmet på 16 uger.")+'</div>'
+    +(g&&g.d==="2027-9-26"&&n<=40&&n>=16?'<button class="tile" data-a="tpl" data-id="fyn"><b>Den fynske udfordring 2027 · 3 halvmaratoner</b><small>Lillebælt 8. maj, De 3 Broer 19. juni og HCA 26. september. Tre løb om ugen med nedtrapning før hvert løb og en rolig uge efter.</small></button>':'')
     +'<button class="tile" data-a="tpl" data-id="half"><b>Halvmaraton · 3 løb om ugen</b><small>Mandag roligt, torsdag med fart, søndag langt. Fra ca. 17 km om ugen op til ca. 38 km, med let uge hver fjerde uge og nedtrapning de sidste to uger.</small></button>'
     +'<div style="flex:1"></div><div class="sub">Du ser hele planen, før noget lægges i kalenderen, og du kan rette alt bagefter.</div>'}
 function vWeek(){var h=head(isNew?"Trin 2 af 3":"Standardugen",isNew?2:0,true)+'<div class="pt" role="heading" aria-level="1">Byg din uge</div><div class="sub">Sådan ser en normal uge ud. Den bliver rullet ud bagefter.</div><div style="display:flex;flex-direction:column;gap:8px">',n=0,km=0;
@@ -3753,7 +3780,7 @@ function act(a,b){var W,w,s;
   if(a==="goal"){cur.goal=b.getAttribute("data-id");var g=goalOf(cur);if(g){cur.toGoal=true;cur.weeks=weeksTo(g,cur.start);cur.name=g.n.slice(0,30)}else{cur.toGoal=false;cur.weeks=12;cur.name="Mit program"}draw();return}
   if(a==="go"){go(b.getAttribute("data-v"));return}
   if(a==="tpl"){var gg=goalOf(cur);if(gg){cur.toGoal=true;cur.weeks=weeksTo(gg,cur.start);cur.name=gg.n.slice(0,30)}else{cur.goal="";cur.toGoal=false;cur.weeks=16;cur.name="Halvmaraton"}
-    tplHalf(cur,gg?(pk(gg.d).getDay()+6)%7:6);ctx={preview:true};go("plan");return}
+    cur.ph=null;if(b.dataset.id==="fyn")tplFyn(cur);else tplHalf(cur,gg?(pk(gg.d).getDay()+6)%7:6);ctx={preview:true};go("plan");return}
   if(a==="tadd"){var d=+b.getAttribute("data-d"),t0=(typeof TYPES==="object"&&TYPES[0])?TYPES[0].id:"";ctx={s:{dow:d,t:t0,u:unitFor(t0),val:null,items:[]},isNew:true,from:"week",idx:-1};go("tses");return}
   if(a==="tses"){var i=+b.getAttribute("data-i");ctx={s:JSON.parse(JSON.stringify(cur.tmpl[i])),isNew:false,from:"week",idx:i};go("tses");return}
   if(a==="stype"){readS();ctx.s.t=b.getAttribute("data-id");ctx.s.u=unitFor(ctx.s.t);draw();return}
@@ -3810,7 +3837,7 @@ if(typeof drawPg==="function"){var _dpP=drawPg;drawPg=function(){var r=_dpP.appl
 document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-pln]");if(!t)return;e.stopPropagation();var id=t.getAttribute("data-pln");if(id==="new")openNew();else openPlan(id)},true);
 var pg=document.getElementById("pg");
 if(pg&&window.MutationObserver)new MutationObserver(function(){if(pg.hidden&&el&&!el.hidden){el.hidden=true;el.innerHTML=""}}).observe(pg,{attributes:true,attributeFilter:["hidden"]});
-window.__plnTest={tplHalf:tplHalf,gen:gen,apply:apply,phases:phases,openNew:openNew,cur:function(){return cur},plans:function(){return get("trainPlans",[])}};
+window.__plnTest={tplFyn:tplFyn,tplHalf:tplHalf,gen:gen,apply:apply,phases:phases,openNew:openNew,cur:function(){return cur},plans:function(){return get("trainPlans",[])}};
 })();
 </script>
 </body>
