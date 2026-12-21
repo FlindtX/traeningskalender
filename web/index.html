@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.9.2",APP_DATE="21. dec 2026";
+var APP_VERSION="3.9.3",APP_DATE="21. dec 2026";
 var CHANGES=[
+ ["3.9.3","21. dec 2026",["Skabelonen Den fynske udfordring har nu faste dage: mandag intervaller, torsdag tempo og søndag distance"]],
  ["3.9.2","21. dec 2026",["Ny skabelon: Den fynske udfordring 2027 med alle tre halvmaratoner, Lillebælt 8. maj, De 3 Broer 19. juni og HCA 26. september","Nedtrapning før hvert løb og en rolig uge efter"]],
  ["3.9.1","21. dec 2026",["Ny skabelon under + Nyt program: Halvmaraton med 3 løb om ugen, mandag, torsdag og søndag","Du ser hele planen, før den lægges i kalenderen"]],
  ["3.9.0","21. dec 2026",["Ny måde at lave programmer på under Udvikling → Programmer: vælg mål, byg din uge, og rul den ud helt frem til målet","Se hele planen uge for uge, og ret en uge eller et enkelt pas","En rettelse kan gælde kun den dag, alle samme ugedage fremover eller resten af fasen","Spring en uge over, kopiér en uge, eller gør den til en let uge"]],
@@ -3679,13 +3680,14 @@ var FYNR={L:"Lillebælt Halvmarathon",B:"Fynske Bank De 3 Broer",H:"HCA Marathon
 function tplFyn(pl){var N=pl.weeks,off=40-N,run=((typeof TYPES==="object"?TYPES:[]).filter(function(t){return /løb|run/i.test(t.n)})[0]||TYPES[0]).id,w;
   pl.tmpl=[{dow:0,t:run,u:"km",val:4,items:[]},{dow:3,t:run,u:"km",val:5,items:[]},{dow:6,t:run,u:"km",val:8,items:[]}];
   pl.grow=0;pl.str=false;pl.easy=false;pl.taper=true;pl.adj=[];pl.one={};pl.add={};pl.easyW={};pl.skip=[];
-  var TN={s:"Roligt. Slut med 4 × 20 sek. hurtigt",f:"Fartleg: 6 × 1 min hurtigt, 2 min roligt imellem",r:"Roligt hele vejen",k:"3 × 1 km i halvmaraton-tempo, 2 min roligt imellem",p:"Roligt. 4 × 20 sek. hurtigt, så benene er friske"};
-  for(w=0;w<N;w++){var r=FYN[Math.max(0,w+off)],c=r[3],k=r[4]||0,tn=TN[c]||(c.charAt(0)==="t"?"Tempo: de midterste "+c.charAt(1)+" km i halvmaraton-tempo":c.charAt(0)==="i"?"Intervaller: "+c.charAt(1)+" × 1 km hurtigt, 2 min roligt imellem":"Halvmaraton-tempo: 3 × "+c.charAt(1)+" km, 3 min roligt imellem");
-    var sn=k===1?"Roligt. Let uge":k===2?"Roligt. Sidste lange løb før løbet":k===3?"Roligt. Kun hvis benene er klar":r[2]>=17?"Langt løb. De sidste 3 km i halvmaraton-tempo":"Langt og roligt";
-    pl.one[w+"|0"]=r[0]?{val:r[0],items:[],note:k===3?"Roligt":"Roligt, så du kan tale undervejs"}:{del:1};
-    pl.one[w+"|1"]={val:r[1],items:[],note:tn};
+  for(w=0;w<N;w++){var r=FYN[Math.max(0,w+off)],c=r[3],k=r[4]||0,m=r[0],t=r[1],race=!!FYNR[k];
+    var mn=race?"Intervaller, let: 4 × 1 min hurtigt, 2 min roligt imellem":k===1?"Intervaller, let uge: 4 × 1 min hurtigt, 2 min roligt imellem":k===2?"Intervaller: 4 × 2 min hurtigt, 2 min roligt imellem":"Intervaller: "+(m<5?"6 × 1 min":m<6?"5 × 2 min":m<7?"4 × 3 min":m<8?"4 × 1 km":"5 × 1 km")+" hurtigt, 2 min roligt imellem";
+    var tn=race?"Roligt. 4 × 20 sek. hurtigt, så benene er friske":k===3?"Roligt. Kun hvis benene er klar":k===1||k===2?"Tempo, let: 2 km i halvmaraton-tempo midt i turen":c.charAt(0)==="h"?"Tempo: 3 × "+c.charAt(1)+" km i halvmaraton-tempo, 3 min roligt imellem":"Tempo: de midterste "+Math.floor(t/2)+" km i halvmaraton-tempo";
+    var sn=k===1?"Distance. Roligt, let uge":k===2?"Distance. Roligt, sidste lange løb før løbet":k===3?"Distance. Roligt og kort":"Distance. Langt og roligt";
+    pl.one[w+"|0"]=m?{val:m,items:[],note:mn}:{del:1};
+    pl.one[w+"|1"]={val:t,items:[],note:tn};
     if(k==="H")pl.one[w+"|2"]={val:21.1,items:[],note:"Løbsdag: "+FYNR.H};
-    else if(FYNR[k]){pl.one[w+"|2"]={del:1};pl.add[w]=[{dow:5,t:run,u:"km",val:21.1,items:[],note:"Løbsdag: "+FYNR[k]}]}
+    else if(race){pl.one[w+"|2"]={del:1};pl.add[w]=[{dow:5,t:run,u:"km",val:21.1,items:[],note:"Løbsdag: "+FYNR[k]}]}
     else pl.one[w+"|2"]={val:r[2],items:[],note:sn};
     pl.easyW[w]=k?1:0}
   var a=19-off,b=25-off;
@@ -3720,7 +3722,7 @@ function vGoal(){var gs=goals(),h=head("Trin 1 af 3",1,false)+'<div class="pt" r
   return h+'<div style="flex:1"></div><button class="gh" data-a="go" data-v="tpl">Start fra en skabelon</button><button class="cta" data-a="go" data-v="week">Næste</button>'}
 function vTpl(){var g=goalOf(cur),n=g?weeksTo(g,cur.start):16;
   return head("Skabeloner",0,true)+'<div class="pt" role="heading" aria-level="1">Start fra en skabelon</div><div class="sub">'+(g?"Skabelonen tilpasses dit mål "+esc(g.n)+", som er om "+n+" uger.":"Uden et mål bliver programmet på 16 uger.")+'</div>'
-    +(g&&g.d==="2027-9-26"&&n<=40&&n>=16?'<button class="tile" data-a="tpl" data-id="fyn"><b>Den fynske udfordring 2027 · 3 halvmaratoner</b><small>Lillebælt 8. maj, De 3 Broer 19. juni og HCA 26. september. Tre løb om ugen med nedtrapning før hvert løb og en rolig uge efter.</small></button>':'')
+    +(g&&g.d==="2027-9-26"&&n<=40&&n>=16?'<button class="tile" data-a="tpl" data-id="fyn"><b>Den fynske udfordring 2027 · 3 halvmaratoner</b><small>Lillebælt 8. maj, De 3 Broer 19. juni og HCA 26. september. Mandag intervaller, torsdag tempo og søndag distance. Nedtrapning før hvert løb og en rolig uge efter.</small></button>':'')
     +'<button class="tile" data-a="tpl" data-id="half"><b>Halvmaraton · 3 løb om ugen</b><small>Mandag roligt, torsdag med fart, søndag langt. Fra ca. 17 km om ugen op til ca. 38 km, med let uge hver fjerde uge og nedtrapning de sidste to uger.</small></button>'
     +'<div style="flex:1"></div><div class="sub">Du ser hele planen, før noget lægges i kalenderen, og du kan rette alt bagefter.</div>'}
 function vWeek(){var h=head(isNew?"Trin 2 af 3":"Standardugen",isNew?2:0,true)+'<div class="pt" role="heading" aria-level="1">Byg din uge</div><div class="sub">Sådan ser en normal uge ud. Den bliver rullet ud bagefter.</div><div style="display:flex;flex-direction:column;gap:8px">',n=0,km=0;
