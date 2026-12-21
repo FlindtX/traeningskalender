@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.9.0",APP_DATE="21. dec 2026";
+var APP_VERSION="3.9.1",APP_DATE="21. dec 2026";
 var CHANGES=[
+ ["3.9.1","21. dec 2026",["Ny skabelon under + Nyt program: Halvmaraton med 3 løb om ugen, mandag, torsdag og søndag","Du ser hele planen, før den lægges i kalenderen"]],
  ["3.9.0","21. dec 2026",["Ny måde at lave programmer på under Udvikling → Programmer: vælg mål, byg din uge, og rul den ud helt frem til målet","Se hele planen uge for uge, og ret en uge eller et enkelt pas","En rettelse kan gælde kun den dag, alle samme ugedage fremover eller resten af fasen","Spring en uge over, kopiér en uge, eller gør den til en let uge"]],
  ["3.8.0","21. dec 2026",["Android: 16 nye beskeder om dagens plan, streak, mål, opsummeringer, rekorder og opmuntring","Styr dem under Profil → Notifikationer: slå hver besked til og fra, og vælg stille tid","Appen sender højst tre beskeder om dagen"]],
  ["3.7.3","21. dec 2026",["Rute: appen tjekker nu også dine ældre løb for en rute, ikke kun de nyeste","Under et løb står der nu, hvorfor ruten ikke kan vises, hvis den mangler"]],
@@ -3645,6 +3646,26 @@ function phases(pl){var N=pl.weeks,tN=(pl.taper&&pl.goal&&N>=6)?2:0;if(!pl.goal|
 function phaseOf(pl,w){return phases(pl).filter(function(p){return w>=p.from&&w<=p.to})[0]}
 function lines(s){var a=[];if(s.val!=null&&s.u)a.push(fmt(s.val)+" "+s.u+(s.note?" · "+s.note:""));else if(s.note)a.push(s.note);return a.concat(s.items||[]).map(function(t){return String(t).trim().slice(0,80)}).filter(Boolean).slice(0,10)}
 
+/* ---------- skabelon: halvmaraton med tre løb om ugen (mandag, torsdag, søndag) ---------- */
+function half(n){return Math.round(n*2)/2}
+function tplHalf(pl,goalDow){var N=pl.weeks,run=((typeof TYPES==="object"?TYPES:[]).filter(function(t){return /løb|run/i.test(t.n)})[0]||TYPES[0]).id,tN=N>=6?2:0,B=N-tN,G=0,gi=0,w;
+  pl.tmpl=[{dow:0,t:run,u:"km",val:4,items:[]},{dow:3,t:run,u:"km",val:5,items:[]},{dow:6,t:run,u:"km",val:8,items:[]}];
+  pl.grow=0;pl.str=false;pl.easy=false;pl.taper=true;pl.adj=[];pl.one={};pl.add={};pl.easyW={};pl.skip=[];
+  function ez(w){return w%4===3&&w<B-1}
+  for(w=0;w<B;w++)if(!ez(w))G++;
+  for(w=0;w<B;w++){var e=ez(w),f=G>1?gi/(G-1):1,k=e?0.75:1,mon=half((4+4*f)*k),thu=half((5+5*f)*k),sun=half((8+12*f)*k),p=w/B,tn,sn="Langt og roligt";
+    if(e)tn="Roligt hele vejen";
+    else if(p<0.42)tn=gi%2?"Fartleg: 6 × 1 min hurtigt, 2 min roligt imellem":"Roligt. Slut med 4 × 20 sek. hurtigt";
+    else if(p<0.89)tn=gi%2?"Intervaller: "+(4+Math.floor(f*2))+" × 1 km hurtigt, 2 min roligt imellem":"Tempo: de midterste "+Math.max(2,Math.round(thu*0.5))+" km i halvmaraton-tempo";
+    else{tn="Halvmaraton-tempo: 3 × "+(f>0.95?3:2)+" km, 3 min roligt imellem";sn="Langt løb. De sidste 3 km i halvmaraton-tempo"}
+    if(e)sn="Roligt. Let uge";
+    pl.one[w+"|0"]={val:mon,items:[],note:"Roligt, så du kan tale undervejs"};pl.one[w+"|1"]={val:thu,items:[],note:tn};pl.one[w+"|2"]={val:sun,items:[],note:sn};pl.easyW[w]=e?1:0;if(!e)gi++}
+  if(tN){w=B;pl.one[w+"|0"]={val:6,items:[],note:"Roligt"};pl.one[w+"|1"]={val:6,items:[],note:"3 × 1 km i halvmaraton-tempo, 2 min roligt imellem"};pl.one[w+"|2"]={val:12,items:[],note:"Roligt. Sidste lange løb"};
+    w=N-1;pl.one[w+"|0"]={val:5,items:[],note:"Roligt"};pl.one[w+"|1"]={val:4,items:[],note:"Roligt. 4 × 20 sek. hurtigt, så benene er friske"};
+    if(goalDow===6)pl.one[w+"|2"]={val:21.1,items:[],note:"Løbsdag: halvmaraton"};
+    else{pl.one[w+"|2"]={del:1};pl.add[w]=[{dow:goalDow,t:run,u:"km",val:21.1,items:[],note:"Løbsdag: halvmaraton"}];if(goalDow<=3)pl.one[w+"|1"]={del:1};if(goalDow===0)pl.one[w+"|0"]={del:1}}}
+  return pl}
+
 /* ---------- læg planen i kalenderen (kun fra i dag og frem; gennemførte pas røres ikke) ---------- */
 function clearFuture(pid){var today=mid(new Date()),rm=[];DX.each(function(k,it){if(it.p===pid&&it.s==="p"&&pk(k)>=today)rm.push([k,it.slot])});
   rm.sort(function(a,b){return a[0]===b[0]?b[1]-a[1]:0});var by={};rm.forEach(function(r){(by[r[0]]=by[r[0]]||[]).push(r[1])});
@@ -3670,7 +3691,11 @@ function vGoal(){var gs=goals(),h=head("Trin 1 af 3",1,false)+'<div class="pt" r
   gs.forEach(function(g){var n=weeksTo(g,cur.start);h+='<button class="tile'+(cur.goal===g.id?" on":"")+'" data-a="goal" data-id="'+esc(g.id)+'"><b>'+esc(g.n)+'</b><small>'+(typeof gfmt==="function"?gfmt(g.d):g.d)+' · '+n+(n===1?" uge":" uger")+' til målet</small></button>'});
   h+='<button class="tile'+(!cur.goal?" on":"")+'" data-a="goal" data-id=""><b>Intet mål</b><small>Bare hold mig i gang uge for uge</small></button></div>';
   if(!gs.length)h+='<div class="sub">Du har ingen mål med en dato endnu. Opret et under Mål, hvis programmet skal passe til en bestemt dag.</div>';
-  return h+'<div style="flex:1"></div><button class="cta" data-a="go" data-v="week">Næste</button>'}
+  return h+'<div style="flex:1"></div><button class="gh" data-a="go" data-v="tpl">Start fra en skabelon</button><button class="cta" data-a="go" data-v="week">Næste</button>'}
+function vTpl(){var g=goalOf(cur),n=g?weeksTo(g,cur.start):16;
+  return head("Skabeloner",0,true)+'<div class="pt" role="heading" aria-level="1">Start fra en skabelon</div><div class="sub">'+(g?"Skabelonen tilpasses dit mål "+esc(g.n)+", som er om "+n+" uger.":"Uden et mål bliver programmet på 16 uger.")+'</div>'
+    +'<button class="tile" data-a="tpl" data-id="half"><b>Halvmaraton · 3 løb om ugen</b><small>Mandag roligt, torsdag med fart, søndag langt. Fra ca. 17 km om ugen op til ca. 38 km, med let uge hver fjerde uge og nedtrapning de sidste to uger.</small></button>'
+    +'<div style="flex:1"></div><div class="sub">Du ser hele planen, før noget lægges i kalenderen, og du kan rette alt bagefter.</div>'}
 function vWeek(){var h=head(isNew?"Trin 2 af 3":"Standardugen",isNew?2:0,true)+'<div class="pt" role="heading" aria-level="1">Byg din uge</div><div class="sub">Sådan ser en normal uge ud. Den bliver rullet ud bagefter.</div><div style="display:flex;flex-direction:column;gap:8px">',n=0,km=0;
   for(var d=0;d<7;d++){h+='<div class="row"><div class="dn">'+DN[d]+'</div><div class="col">';
     cur.tmpl.forEach(function(s,i){if(s.dow!==d)return;n++;if(s.u==="km"&&s.val)km+=s.val;h+=pasBtn(s,"tses",'data-i="'+i+'"')});
@@ -3696,13 +3721,14 @@ function vRoll(){var g=goalOf(cur),gw=g?weeksTo(g,cur.start):0,h=head("Trin 3 af
   return h+'<div style="flex:1"></div><button class="cta red" data-a="create">Læg i kalenderen</button>'}
 function curWeek(W){var t=mid(new Date()),r=-1;W.forEach(function(w){if(t>=w.start&&t<addD(w.start,7))r=w.w});return r}
 function vPlan(){var W=gen(cur),g=goalOf(cur),cw=curWeek(W),ph=phases(cur),t=mid(new Date());
-  var h=head("Dit program",0,false)+'<div class="hero"><b>'+esc(cur.name)+'</b><small>'+(cw>=0?"Uge "+(cw+1)+" af "+cur.weeks:cur.weeks+" uger")+(g?" · mål "+(typeof gfmt==="function"?gfmt(g.d):g.d):"")+'</small></div>';
+  var pv=isNew,h=head(pv?"Forhåndsvisning":"Dit program",0,pv)+'<div class="hero"><b>'+esc(cur.name)+'</b><small>'+(cw>=0?"Uge "+(cw+1)+" af "+cur.weeks:cur.weeks+" uger")+(g?" · mål "+(typeof gfmt==="function"?gfmt(g.d):g.d):"")+'</small></div>';
   if(ph.length>1)h+='<div style="display:flex;gap:6px">'+ph.map(function(p){return'<div style="flex:'+(p.to-p.from+1)+';min-width:0"><div style="height:10px;border-radius:5px;background:'+p.c+'"></div><div style="font-size:12px;font-weight:700;margin-top:6px">'+p.n+'</div><div style="font-size:12px;color:#6B6765">'+(p.from+1)+'–'+(p.to+1)+'</div></div>'}).join("")+'</div>';
   h+='<div style="display:flex;flex-direction:column;gap:2px"><div class="g"><div style="font-size:12px;font-weight:700;color:#6B6765">Uge</div>'+"MTOTFLS".split("").map(function(c){return'<div style="text-align:center;font-size:12px;font-weight:700;color:#6B6765">'+c+'</div>'}).join("")+'<div style="text-align:right;font-size:12px;font-weight:700;color:#6B6765">km</div></div>';
-  W.forEach(function(w){var past=addD(w.start,7)<=t;h+='<div class="g'+(w.w===cw?" now":w.easy||w.taper?" easy":"")+(past?" past":"")+'"><button class="wn" data-a="wk" data-w="'+w.w+'" aria-label="Ret uge '+(w.w+1)+'">'+(w.w+1)+'</button>';
+  W.forEach(function(w){var past=addD(w.start,7)<=t;h+='<div class="g'+(w.w===cw?" now":w.easy||w.taper?" easy":"")+(past?" past":"")+'"><button class="wn" '+(pv?'':'data-a="wk" ')+'data-w="'+w.w+'" aria-label="'+(pv?"Uge ":"Ret uge ")+(w.w+1)+'">'+(w.w+1)+'</button>';
     for(var d=0;d<7;d++){var ss=w.ses.filter(function(s){return s.dow===d});if(!ss.length){h+='<div class="e"><i></i></div>';continue}var s=ss[0],tt=ty(s.t);
-      h+='<button class="c" data-a="ses" data-w="'+w.w+'" data-i="'+s.i+'" style="background:'+esc((tt.c||"#9A9790"))+'40" aria-label="'+esc(tt.n)+' '+DF[d]+' uge '+(w.w+1)+'">'+(s.val!=null&&s.u?fmt(s.val):esc(tt.n.charAt(0).toUpperCase()))+(ss.length>1?"+":"")+'</button>'}
+      h+='<button class="c" '+(pv?'':'data-a="ses" ')+'data-w="'+w.w+'" data-i="'+s.i+'" style="background:'+esc((tt.c||"#9A9790"))+'40" aria-label="'+esc(tt.n)+' '+DF[d]+' uge '+(w.w+1)+'">'+(s.val!=null&&s.u?fmt(s.val):esc(tt.n.charAt(0).toUpperCase()))+(ss.length>1?"+":"")+'</button>'}
     h+='<div class="km">'+(w.km?fmt(w.km):"")+'</div></div>'});
+  if(pv)return h+'</div><div class="sub">Sådan bliver programmet. Tallene er kilometer. Når det ligger i kalenderen, kan du rette hver uge og hvert pas.</div><button class="cta red" data-a="create">Læg i kalenderen</button>';
   h+='</div><div class="sub">Tryk på ugenummeret for at rette en uge, eller på et pas for at rette netop det. Tallene er km eller minutter, bogstaver er pas uden tal.</div>';
   return h+'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="b2" data-a="skip">Spring en uge over</button><button class="b2" data-a="edittmpl">Ret standardugen</button></div><button class="gh" data-a="delplan">Slet programmet</button>'}
 function vWk(){var W=gen(cur),w=W[ctx.w],p=phaseOf(cur,ctx.w),h=head("Uge "+(w.w+1)+" af "+cur.weeks+(p&&phases(cur).length>1?" · "+p.n:""),0,true)+'<div><div class="pt" role="heading" aria-level="1">'+span(w.start)+'</div><div style="font-size:16px;font-weight:600;margin-top:8px">'+w.ses.length+" pas"+(w.km?" · "+fmt(w.km)+" km":"")+(w.easy?" · let uge":"")+(w.taper?" · nedtrapning":"")+'</div></div><div style="display:flex;flex-direction:column;gap:8px">';
@@ -3715,7 +3741,7 @@ function vSes(){var s=ctx.s,W=gen(cur),w=W[ctx.w],t=ty(s.t),p=phaseOf(cur,ctx.w)
   h+='<label class="cap" for="pitems">Indhold eller øvelser</label><textarea class="inp" id="pitems" placeholder="Én pr. linje, fx Squat 3 × 10 · 40 kg">'+esc((s.items||[]).join("\n"))+'</textarea><label class="cap" for="pnote">Note</label><input class="inp" id="pnote" value="'+esc(s.note||"")+'" placeholder="Fx tempo, rute eller fokus" maxlength="60">';
   if(tm){h+='<div class="cap">Hvor skal ændringen gælde?</div><div class="lst">'+[["one","Kun denne dag",DF[s.dow]+" "+d.getDate()+". "+MS[d.getMonth()]],["all","Alle "+DL[s.dow]+" fra nu af","Resten af programmet følger med op eller ned"]].concat(p&&phases(cur).length>1?[["ph","Resten af fasen",p.n+", til og med uge "+(p.to+1)]]:[]).map(function(r){return'<label class="rad"><input type="radio" name="psc" value="'+r[0]+'"'+(ctx.scope===r[0]?" checked":"")+'><span style="flex:1"><b style="display:block;font-size:16px;font-weight:600">'+r[1]+'</b><small style="display:block;font-size:13px;color:#6B6765;margin-top:1px">'+r[2]+'</small></span></label>'}).join("")+'</div>'}
   return h+'<div style="flex:1"></div><button class="gh" data-a="sesdel">Fjern passet denne dag</button><button class="cta red" data-a="sessave">Gem</button>'}
-function draw(){var f={goal:vGoal,week:vWeek,tses:vTses,roll:vRoll,plan:vPlan,wk:vWk,ses:vSes}[view];el.innerHTML='<div class="pw">'+f()+'</div>'}
+function draw(){var f={goal:vGoal,week:vWeek,tses:vTses,roll:vRoll,plan:vPlan,wk:vWk,ses:vSes,tpl:vTpl}[view];el.innerHTML='<div class="pw">'+f()+'</div>'}
 function go(v){view=v;draw();el.scrollTop=0}
 function readS(){var s=ctx.s,v=document.getElementById("pval"),it=document.getElementById("pitems"),n=document.getElementById("pnote");
   if(v){var x=parseFloat(String(v.value).replace(",","."));s.val=isFinite(x)&&x>0?x:null}
@@ -3723,9 +3749,11 @@ function readS(){var s=ctx.s,v=document.getElementById("pval"),it=document.getEl
 function find(w,i){return gen(cur)[w].ses.filter(function(s){return String(s.i)===String(i)})[0]}
 function act(a,b){var W,w,s;
   if(a==="close"){close();return}
-  if(a==="back"){if(view==="week"){if(isNew)go("goal");else go("plan")}else if(view==="roll")go("week");else if(view==="tses")go(ctx.from||"week");else if(view==="wk")go("plan");else if(view==="ses")go(ctx.from||"plan");return}
+  if(a==="back"){if(view==="tpl"||(view==="plan"&&isNew)){go(view==="tpl"?"goal":"tpl")}else if(view==="week"){if(isNew)go("goal");else go("plan")}else if(view==="roll")go("week");else if(view==="tses")go(ctx.from||"week");else if(view==="wk")go("plan");else if(view==="ses")go(ctx.from||"plan");return}
   if(a==="goal"){cur.goal=b.getAttribute("data-id");var g=goalOf(cur);if(g){cur.toGoal=true;cur.weeks=weeksTo(g,cur.start);cur.name=g.n.slice(0,30)}else{cur.toGoal=false;cur.weeks=12;cur.name="Mit program"}draw();return}
   if(a==="go"){go(b.getAttribute("data-v"));return}
+  if(a==="tpl"){var gg=goalOf(cur);if(gg){cur.toGoal=true;cur.weeks=weeksTo(gg,cur.start);cur.name=gg.n.slice(0,30)}else{cur.goal="";cur.toGoal=false;cur.weeks=16;cur.name="Halvmaraton"}
+    tplHalf(cur,gg?(pk(gg.d).getDay()+6)%7:6);ctx={preview:true};go("plan");return}
   if(a==="tadd"){var d=+b.getAttribute("data-d"),t0=(typeof TYPES==="object"&&TYPES[0])?TYPES[0].id:"";ctx={s:{dow:d,t:t0,u:unitFor(t0),val:null,items:[]},isNew:true,from:"week",idx:-1};go("tses");return}
   if(a==="tses"){var i=+b.getAttribute("data-i");ctx={s:JSON.parse(JSON.stringify(cur.tmpl[i])),isNew:false,from:"week",idx:i};go("tses");return}
   if(a==="stype"){readS();ctx.s.t=b.getAttribute("data-id");ctx.s.u=unitFor(ctx.s.t);draw();return}
@@ -3782,7 +3810,7 @@ if(typeof drawPg==="function"){var _dpP=drawPg;drawPg=function(){var r=_dpP.appl
 document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-pln]");if(!t)return;e.stopPropagation();var id=t.getAttribute("data-pln");if(id==="new")openNew();else openPlan(id)},true);
 var pg=document.getElementById("pg");
 if(pg&&window.MutationObserver)new MutationObserver(function(){if(pg.hidden&&el&&!el.hidden){el.hidden=true;el.innerHTML=""}}).observe(pg,{attributes:true,attributeFilter:["hidden"]});
-window.__plnTest={gen:gen,apply:apply,phases:phases,openNew:openNew,cur:function(){return cur},plans:function(){return get("trainPlans",[])}};
+window.__plnTest={tplHalf:tplHalf,gen:gen,apply:apply,phases:phases,openNew:openNew,cur:function(){return cur},plans:function(){return get("trainPlans",[])}};
 })();
 </script>
 </body>
