@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.9.3",APP_DATE="21. dec 2026";
+var APP_VERSION="3.9.4",APP_DATE="21. dec 2026";
 var CHANGES=[
+ ["3.9.4","21. dec 2026",["Skabelonen Den fynske udfordring starter nu med 5 km intervaller om mandagen"]],
  ["3.9.3","21. dec 2026",["Skabelonen Den fynske udfordring har nu faste dage: mandag intervaller, torsdag tempo og søndag distance"]],
  ["3.9.2","21. dec 2026",["Ny skabelon: Den fynske udfordring 2027 med alle tre halvmaratoner, Lillebælt 8. maj, De 3 Broer 19. juni og HCA 26. september","Nedtrapning før hvert løb og en rolig uge efter"]],
  ["3.9.1","21. dec 2026",["Ny skabelon under + Nyt program: Halvmaraton med 3 løb om ugen, mandag, torsdag og søndag","Du ser hele planen, før den lægges i kalenderen"]],
@@ -3670,7 +3671,7 @@ function tplHalf(pl,goalDow){var N=pl.weeks,run=((typeof TYPES==="object"?TYPES:
 
 /* ---------- skabelon: Den fynske udfordring 2027, tre halvmaratoner ---------- */
 var FYN=[/* [mandag, torsdag, søndag, torsdagens type, ugens art] · art: 1 let, 2 nedtrapning, 3 restitution, L/B/H løbsuge */
-[4,5,8,"s"],[4,5,9,"f"],[4.5,5.5,10,"s"],[3.5,4,7,"r",1],[4.5,5.5,10,"f"],[5,6,11,"s"],[5,6,12,"f"],[4,5,9,"r",1],
+[5,5,8,"s"],[5,5,9,"f"],[5,5.5,10,"s"],[4,4,7,"r",1],[5,5.5,10,"f"],[5,6,11,"s"],[5,6,12,"f"],[4,5,9,"r",1],
 [5,6.5,12,"t3"],[5.5,6.5,13,"i4"],[5.5,7,14,"t3"],[4.5,5.5,10,"r",1],[6,7,14,"i4"],[6,7.5,15,"t4"],[6,7.5,16,"i5"],[5,6,12,"r",1],
 [6.5,8,17,"t4"],[6.5,8,18,"h2"],[6,6,12,"k",2],[5,4,0,"p","L"],
 [0,4,8,"r",3],[5,6,12,"f"],[6,7,15,"t4"],[6.5,8,17,"i5"],[6,6,10,"k",2],[5,4,0,"p","B"],
@@ -3681,7 +3682,7 @@ function tplFyn(pl){var N=pl.weeks,off=40-N,run=((typeof TYPES==="object"?TYPES:
   pl.tmpl=[{dow:0,t:run,u:"km",val:4,items:[]},{dow:3,t:run,u:"km",val:5,items:[]},{dow:6,t:run,u:"km",val:8,items:[]}];
   pl.grow=0;pl.str=false;pl.easy=false;pl.taper=true;pl.adj=[];pl.one={};pl.add={};pl.easyW={};pl.skip=[];
   for(w=0;w<N;w++){var r=FYN[Math.max(0,w+off)],c=r[3],k=r[4]||0,m=r[0],t=r[1],race=!!FYNR[k];
-    var mn=race?"Intervaller, let: 4 × 1 min hurtigt, 2 min roligt imellem":k===1?"Intervaller, let uge: 4 × 1 min hurtigt, 2 min roligt imellem":k===2?"Intervaller: 4 × 2 min hurtigt, 2 min roligt imellem":"Intervaller: "+(m<5?"6 × 1 min":m<6?"5 × 2 min":m<7?"4 × 3 min":m<8?"4 × 1 km":"5 × 1 km")+" hurtigt, 2 min roligt imellem";
+    var mn=race?"Intervaller, let: 4 × 1 min hurtigt, 2 min roligt imellem":k===1?"Intervaller, let uge: 4 × 1 min hurtigt, 2 min roligt imellem":k===2?"Intervaller: 4 × 2 min hurtigt, 2 min roligt imellem":"Intervaller: "+(m<=5?"6 × 1 min":m<6?"5 × 2 min":m<7?"4 × 3 min":m<8?"4 × 1 km":"5 × 1 km")+" hurtigt, 2 min roligt imellem";
     var tn=race?"Roligt. 4 × 20 sek. hurtigt, så benene er friske":k===3?"Roligt. Kun hvis benene er klar":k===1||k===2?"Tempo, let: 2 km i halvmaraton-tempo midt i turen":c.charAt(0)==="h"?"Tempo: 3 × "+c.charAt(1)+" km i halvmaraton-tempo, 3 min roligt imellem":"Tempo: de midterste "+Math.floor(t/2)+" km i halvmaraton-tempo";
     var sn=k===1?"Distance. Roligt, let uge":k===2?"Distance. Roligt, sidste lange løb før løbet":k===3?"Distance. Roligt og kort":"Distance. Langt og roligt";
     pl.one[w+"|0"]=m?{val:m,items:[],note:mn}:{del:1};
