@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.9.6",APP_DATE="21. dec 2026";
+var APP_VERSION="3.9.7",APP_DATE="21. dec 2026";
 var CHANGES=[
+ ["3.9.7","21. dec 2026",["Skabelonen Den fynske udfordring sigter nu mod en halvmaraton under 1:40, og pacen bliver hurtigere frem mod hvert løb"]],
  ["3.9.6","21. dec 2026",["Skabelonen Den fynske udfordring har nu pace i min/km på hvert pas"]],
  ["3.9.5","21. dec 2026",["Programmer viser nu de rigtige ugenumre fra kalenderen"]],
  ["3.9.4","21. dec 2026",["Skabelonen Den fynske udfordring starter nu med 5 km intervaller om mandagen"]],
@@ -3689,12 +3690,14 @@ function tplFyn(pl){var N=pl.weeks,off=40-N,run=((typeof TYPES==="object"?TYPES:
     var mn=race?"Intervaller, let: 4 × 1 min hurtigt, 2 min roligt imellem":k===1?"Intervaller, let uge: 4 × 1 min hurtigt, 2 min roligt imellem":k===2?"Intervaller: 4 × 2 min hurtigt, 2 min roligt imellem":"Intervaller: "+(m<=5?"6 × 1 min":m<6?"5 × 2 min":m<7?"4 × 3 min":m<8?"4 × 1 km":"5 × 1 km")+" hurtigt, 2 min roligt imellem";
     var tn=race?"Roligt. 4 × 20 sek. hurtigt, så benene er friske":k===3?"Roligt. Kun hvis benene er klar":k===1||k===2?"Tempo, let: 2 km i halvmaraton-tempo midt i turen":c.charAt(0)==="h"?"Tempo: 3 × "+c.charAt(1)+" km i halvmaraton-tempo, 3 min roligt imellem":"Tempo: de midterste "+Math.floor(t/2)+" km i halvmaraton-tempo";
     var sn=k===1?"Distance. Roligt, let uge":k===2?"Distance. Roligt, sidste lange løb før løbet":k===3?"Distance. Roligt og kort":"Distance. Langt og roligt";
-    var ip=race||k===1?"4:25":k===2?"4:30":m<=5?"4:20":m<6?"4:30":m<7?"4:35":"4:40";
-    var mi=["Pace: hurtigt ca. "+ip+"/km · roligt ca. 6:00/km"],ti=[race||k===3?"Pace: ca. 6:00/km":"Pace: tempo ca. 4:50/km · resten ca. 6:00/km"],si=["Pace: ca. 5:50–6:15/km"];
+    var fz=w+off<=19?0:w+off<=25?1:2,tp=["4:50","4:45","4:40"][fz];
+    function pc(x){var q=x.split(":"),v=(+q[0])*60+(+q[1])-fz*5;return Math.floor(v/60)+":"+("0"+v%60).slice(-2)}
+    var ip=pc(race||k===1?"4:25":k===2?"4:30":m<=5?"4:20":m<6?"4:30":m<7?"4:35":"4:40");
+    var mi=["Pace: hurtigt ca. "+ip+"/km · roligt ca. 6:00/km"],ti=[race||k===3?"Pace: ca. 6:00/km":"Pace: tempo ca. "+tp+"/km · resten ca. 6:00/km"],si=["Pace: ca. 5:50–6:15/km"];
     pl.one[w+"|0"]=m?{val:m,items:mi,note:mn}:{del:1};
     pl.one[w+"|1"]={val:t,items:ti,note:tn};
-    if(k==="H")pl.one[w+"|2"]={val:21.1,items:["Pace: ca. 4:50/km giver ca. 1:42"],note:"Løbsdag: "+FYNR.H};
-    else if(race){pl.one[w+"|2"]={del:1};pl.add[w]=[{dow:5,t:run,u:"km",val:21.1,items:["Pace: ca. 4:55/km, løb kontrolleret"],note:"Løbsdag: "+FYNR[k]}]}
+    if(k==="H")pl.one[w+"|2"]={val:21.1,items:["Pace: ca. 4:43/km giver lige under 1:40"],note:"Løbsdag: "+FYNR.H};
+    else if(race){pl.one[w+"|2"]={del:1};pl.add[w]=[{dow:5,t:run,u:"km",val:21.1,items:[k==="L"?"Pace: ca. 4:50/km giver ca. 1:42":"Pace: ca. 4:45/km giver ca. 1:40"],note:"Løbsdag: "+FYNR[k]}]}
     else pl.one[w+"|2"]={val:r[2],items:si,note:sn};
     pl.easyW[w]=k?1:0}
   var a=19-off,b=25-off;
