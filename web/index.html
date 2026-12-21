@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.10.0",APP_DATE="21. dec 2026";
+var APP_VERSION="3.10.1",APP_DATE="21. dec 2026";
 var CHANGES=[
+ ["3.10.1","21. dec 2026",["Dagene under Løb og Styrke på programsiden følger nu dine nye programmer"]],
  ["3.10.0","21. dec 2026",["Ny skabelon under + Nyt program: Styrke hjemme med overkrop og mave, onsdag og lørdag","Hvert pas viser øvelser, sæt og startvægt"]],
  ["3.9.8","21. dec 2026",["Skabelonen Den fynske udfordring sigter nu mod en halvmaraton på 1:35:00"]],
  ["3.9.7","21. dec 2026",["Skabelonen Den fynske udfordring sigter nu mod en halvmaraton under 1:40, og pacen bliver hurtigere frem mod hvert løb"]],
@@ -2657,7 +2658,7 @@ function fd(d){return d.getDate()+". "+MS[d.getMonth()]}
 function fnext(d){var t=mid(new Date()),df=Math.round((mid(d)-t)/864e5);if(df===0)return "i dag";if(df===1)return "i morgen";return WS[(d.getDay()+6)%7]+" "+fd(d)}
 
 /* ---------- tal for et program (= en træningstype med alle dens træninger) ---------- */
-function unit(x){var gs=PROGS.filter(function(g){return g.type===x.id}),dd={};gs.forEach(function(g){(g.days||[]).forEach(function(d){dd[d]=1})});
+function unit(x){var gs=PROGS.filter(function(g){return g.type===x.id}),dd={},pg=gs.filter(function(g){return /^pl\d/.test(g.id)&&(g.days||[]).length});(pg.length?pg:gs).forEach(function(g){(g.days||[]).forEach(function(d){dd[d]=1})});
  return {id:x.id,x:x,gs:gs,days:Object.keys(dd).map(Number)}}
 function ufind(id){var x=T(id);return x?unit(x):null}
 function sessions(u){var a=[];DX.each(function(k,it){if(it.t===u.id){var d=pk(k);if(!isNaN(d))a.push({k:k,d:d,it:it})}});
@@ -3721,9 +3722,11 @@ function tplStr(pl){var N=pl.weeks,g=goalOf(pl),fyn=!!(g&&g.d==="2027-9-26"&&N<=
 function clearFuture(pid){var today=mid(new Date()),rm=[];DX.each(function(k,it){if(it.p===pid&&it.s==="p"&&pk(k)>=today)rm.push([k,it.slot])});
   rm.sort(function(a,b){return a[0]===b[0]?b[1]-a[1]:0});var by={};rm.forEach(function(r){(by[r[0]]=by[r[0]]||[]).push(r[1])});
   Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return b-a}).forEach(function(sl){DX.remove(k,sl)})})}
+function daysOf(pl){var d={};(pl.tmpl||[]).forEach(function(s){d[s.dow]=1});return Object.keys(d).map(Number).sort(function(a,b){return a-b})}
+function syncDays(){var ch=false;plans.forEach(function(pl){var ds=daysOf(pl);PROGS.forEach(function(p){if(p.id===pl.id&&(p.days||[]).join()!==ds.join()){p.days=ds;ch=true}})});if(ch&&typeof saveP==="function")saveP()}
 function apply(pl){if(typeof DX!=="object")return;var today=mid(new Date()),W=gen(pl);
-  if(!PROGS.some(function(p){return p.id===pl.id}))PROGS.push({id:pl.id,type:(pl.tmpl[0]&&pl.tmpl[0].t)||TYPES[0].id,n:pl.name,items:[],days:[]});
-  else PROGS.forEach(function(p){if(p.id===pl.id)p.n=pl.name});
+  if(!PROGS.some(function(p){return p.id===pl.id}))PROGS.push({id:pl.id,type:(pl.tmpl[0]&&pl.tmpl[0].t)||TYPES[0].id,n:pl.name,items:[],days:daysOf(pl)});
+  else PROGS.forEach(function(p){if(p.id===pl.id){p.n=pl.name;p.days=daysOf(pl)}});
   clearFuture(pl.id);
   W.forEach(function(wk){wk.ses.forEach(function(s){var d=addD(wk.start,s.dow);if(d<today)return;var k=kOf(d),td=lines(s).map(function(t){return{t:t,d:false}}),sl=DX.slotOf(k,s.t);
     if(sl>=0){var it=DX.item(k,sl);if(it.s===1)return;DX.set(k,sl,{s:"p",p:pl.id,td:td})}else DX.add(k,{t:s.t,s:"p",p:pl.id,td:td})})});
@@ -3856,7 +3859,7 @@ function openNew(){ensure();isNew=true;var gs=goals(),start=kOf(monOf(new Date()
 function openPlan(id){ensure();plans=get("trainPlans",[]);cur=plans.filter(function(p){return p.id===id})[0];if(!cur)return;isNew=false;el.hidden=false;go("plan")}
 function close(){if(el){el.hidden=true;el.innerHTML=""}try{if(typeof drawPg==="function"&&document.getElementById("dvprog"))drawPg()}catch(e){}}
 /* indgang øverst under Udvikling → Programmer */
-if(typeof drawPg==="function"){var _dpP=drawPg;drawPg=function(){var r=_dpP.apply(this,arguments);try{var box=document.getElementById("dvprog");
+if(typeof drawPg==="function"){var _dpP=drawPg;drawPg=function(){try{syncDays()}catch(e){}var r=_dpP.apply(this,arguments);try{var box=document.getElementById("dvprog");
     if(box&&!box.querySelector("[data-pln]")){plans=get("trainPlans",[]);
       box.insertAdjacentHTML("afterbegin",'<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px"><button data-pln="new" style="min-height:56px;border:0;border-radius:28px;background:#14100E;color:#FDFDFF;font:800 17px Inter,Roboto,sans-serif;box-shadow:none">+ Nyt program</button>'
         +plans.map(function(p){var W=gen(p),cw=curWeek(W);return'<button data-pln="'+esc(p.id)+'" style="min-height:56px;text-align:left;border:0;border-radius:20px;background:#DC2A08;color:#FDFDFF;padding:12px 18px;font-family:Inter,Roboto,sans-serif;box-shadow:none"><b style="display:block;font-size:17px;font-weight:800">'+esc(p.name)+'</b><span style="display:block;font-size:14px;margin-top:2px">'+(cw>=0?"Uge "+isoW(W[cw].start)+" · "+(cw+1)+" af "+p.weeks:p.weeks+" uger")+' · åbn planen</span></button>'}).join("")+'</div>')}}catch(e){}return r}}
