@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.10.1",APP_DATE="21. dec 2026";
+var APP_VERSION="3.10.2",APP_DATE="23. dec 2026";
 var CHANGES=[
+ ["3.10.2","23. dec 2026",["Samsung Health: flere korte målinger lige efter hinanden bliver nu til én træning, også når du selv har planlagt eller registreret den","Står der allerede flere målinger på en dag, kan du samle dem med ét tryk under dagens træninger, og du kan fortryde","En måling bliver ikke længere overskrevet, når du krydser øvelser af undervejs"]],
  ["3.10.1","21. dec 2026",["Dagene under Løb og Styrke på programsiden følger nu dine nye programmer"]],
  ["3.10.0","21. dec 2026",["Ny skabelon under + Nyt program: Styrke hjemme med overkrop og mave, onsdag og lørdag","Hvert pas viser øvelser, sæt og startvægt"]],
  ["3.9.8","21. dec 2026",["Skabelonen Den fynske udfordring sigter nu mod en halvmaraton på 1:35:00"]],
@@ -2382,7 +2383,9 @@ function live(){var p=document.getElementById("lgp");if(!p||!lt)return;var m=lt.
   else if(!bt&&L.filter(function(x){return x.k!==lkey()}).length===0)h+='<span class="lg-pc">Første måling</span>';
   if(pc){var bp=bestPace(L,m,lkey());if(bp&&pc<bp.p)h+='<span class="dv-badge">⚡ Hurtigste tempo</span>'}}
  p.innerHTML=h}
-function closeLog(){ls.classList.add("out");lk=null;lt=null;setTimeout(function(){ls.hidden=true;ls.classList.remove("out");ls.innerHTML=""},260);rerender()}
+function closeLog(){ls.classList.add("out");lk=null;lt=null;setTimeout(function(){ls.hidden=true;ls.classList.remove("out");ls.innerHTML=""},260);rerender();
+ /* har uret allerede målt den træning, du lige har registreret, samles de med det samme */
+ setTimeout(function(){if(ls.hidden&&window.__healthDedupe)try{window.__healthDedupe()}catch(_){}},400)}
 function rerender(){try{if(typeof drawDay==="function")drawDay()}catch(_){}var p=document.getElementById("pg");if(p&&!p.hasAttribute("hidden"))drawPg()}
 ls.addEventListener("input",live);
 ls.addEventListener("click",function(ev){var t=ev.target;if(t===ls){closeLog();return}
@@ -2533,6 +2536,7 @@ var opT=null;function show(){el.classList.add("opening");draw();el.hidden=false;
 function close(){el.classList.add("out");setTimeout(function(){el.hidden=true;el.classList.remove("out");el.innerHTML=""},260);S=null}
 var tt=null,undo=null;
 function showToast(txt,u){undo=u;toast.innerHTML='<span>'+txt+'</span>'+(u?'<button data-qundo="1">Fortryd</button>':'');toast.hidden=false;toast.classList.remove("out");clearTimeout(tt);tt=setTimeout(hideToast,4500)}
+window.__toast=showToast;
 function hideToast(){toast.classList.add("out");setTimeout(function(){toast.hidden=true;toast.classList.remove("out")},250);undo=null}
 el.addEventListener("click",function(ev){var t=ev.target,b=t.closest("button");if(t===el){close();return}if(!b||!S)return;
  if(b.hasAttribute("data-qt")){S.t=b.getAttribute("data-qt");if(S.p&&!progs(S.t).some(function(g){return g.id===S.p}))S.p="";S.del=false;draw();return}
@@ -3262,6 +3266,68 @@ window.__openWrapped=open;
 })();
 </script>
 <script>
+/* ---- Samler flere målinger fra uret til én træning ----
+   Stopper og starter du uret undervejs i et pas, kommer der flere korte målinger. Ligger de højst GAP minutter
+   fra hinanden og har samme type, er det samme træning. Træninger med distance (løb, cykling, roning) samles ikke.
+   En samlet note ser sådan ud:
+   "Samsung Health kl. 16.30–16.46 · 8 min · 63 kcal · puls 124 (maks 160) · 2 målinger: kl. 16.30, kl. 16.42" */
+window.HM=(function(){
+var GAP=30;
+function hm(v){v=v%1440;return("0"+Math.floor(v/60)).slice(-2)+"."+("0"+v%60).slice(-2)}
+function parse(n){var a=String(n||"").split(" · "),h=a[0].match(/^Samsung Health kl\. (\d\d)\.(\d\d)(?:–(\d\d)\.(\d\d))?$/),m;if(!h)return null;
+  var o={start:+h[1]*60+ +h[2],end:0,min:0,kcal:0,hr:0,max:0,tags:null,extra:[]};
+  a.slice(1).forEach(function(x){
+    if(m=x.match(/^(\d+) min$/))o.min=+m[1];
+    else if(m=x.match(/^(\d+) kcal$/))o.kcal=+m[1];
+    else if(m=x.match(/^puls (\d+)(?: \(maks (\d+)\))?$/)){o.hr=+m[1];o.max=+m[2]||0}
+    else if(m=x.match(/^\d+ målinger: (.+)$/))o.tags=m[1].split(", ");
+    else o.extra.push(x)});
+  if(!o.min||o.extra.some(function(x){return / km$/.test(x)}))return null;
+  o.end=h[3]?+h[3]*60+ +h[4]:o.start+o.min;if(o.end<o.start)o.end+=1440;
+  if(!o.tags)o.tags=["kl. "+hm(o.start)];
+  return o}
+function text(o){var a=["Samsung Health kl. "+hm(o.start)+"–"+hm(o.end),o.min+" min"];
+  if(o.kcal)a.push(o.kcal+" kcal");
+  if(o.hr)a.push("puls "+o.hr+(o.max?" (maks "+o.max+")":""));
+  a.push(o.tags.length+" målinger: "+o.tags.join(", "));
+  return a.concat(o.extra).join(" · ")}
+function join(a,b){var w=(a.hr?a.min:0)+(b.hr?b.min:0);
+  return{start:Math.min(a.start,b.start),end:Math.max(a.end,b.end),min:a.min+b.min,kcal:a.kcal+b.kcal,
+    hr:w?Math.round((a.hr*a.min+b.hr*b.min)/w):0,max:Math.max(a.max,b.max),tags:a.tags.concat(b.tags).sort(),extra:a.extra.concat(b.extra)}}
+function gap(a,b){return Math.max(0,a.start-b.end,b.start-a.end)}
+function near(a,b){return gap(a,b)<=GAP}
+function unit(tid){var t=typeof T==="function"?T(tid):null;return t&&t.m||{}}
+function can(tid){var m=unit(tid);return !!(tid&&T(tid))&&m.u!=="km"&&m.u2!=="km"}
+/* felterne med minutter. Er tallet målt af uret, lægges de nye minutter til. Har du selv skrevet det, røres det ikke */
+function own(it,o){var m=unit(it.t),l=it.log;return["v","v2"].some(function(f,i){var u=i?m.u2:m.u;return l[f]!=null&&(u!=="min"||Math.abs(l[f]-o.min)>0.51*o.tags.length)})}
+function logOf(it,o,l2,o2){var m=unit(it.t),l=it.log,r={v:l.v,v2:l.v2,n:text(join(o,o2))},mine=own(it,o);
+  ["v","v2"].forEach(function(f,i){if((i?m.u2:m.u)!=="min"||mine)return;r[f]=Math.round(((l[f]!=null?l[f]:o.min)+(l2[f]!=null?l2[f]:o2.min))*100)/100});
+  return r}
+/* lægger en ny måling oven i en træning, der allerede har en måling tæt på */
+function absorb(k,tid,log){var o2=parse(log.n),best=null;if(!o2||!can(tid))return false;
+  DX.list(k).forEach(function(x){if(x.t!==tid||!x.log)return;var o=parse(x.log.n);if(!o||!near(o,o2))return;var g=gap(o,o2);
+    if(!best||g<best.g||(g===best.g&&x.td.length&&!best.x.td.length))best={x:x,o:o,g:g}});
+  if(!best)return false;
+  DX.set(k,best.x.slot,{s:1,log:logOf(best.x,best.o,log,o2)});return true}
+/* målinger, der allerede står hver for sig på dagen, men ligner samme træning */
+function groups(k){var by={},out=[];
+  DX.list(k).forEach(function(x){if(x.s!==1||!x.log||!can(x.t))return;var o=parse(x.log.n);if(o)(by[x.t]=by[x.t]||[]).push({x:x,o:o})});
+  Object.keys(by).forEach(function(t){var g=[],end=0;
+    function flush(){if(g.length>1&&g.filter(special).length<2)out.push({t:t,a:g});g=[]}
+    by[t].sort(function(a,b){return a.o.start-b.o.start}).forEach(function(r){if(g.length&&r.o.start-end>GAP)flush();end=g.length?Math.max(end,r.o.end):r.o.end;g.push(r)});flush()});
+  return out}
+/* har den øvelser, program eller egne tal, er det den, de andre samles i */
+function special(r){return !!(r.x.td.length||r.x.p||own(r.x,r.o))}
+function merge(k,t){var g=groups(k).filter(function(q){return q.t===t})[0];if(!g)return 0;
+  var to=g.a.filter(special)[0]||g.a[0],it={t:to.x.t,log:to.x.log};
+  g.a.forEach(function(r){if(r===to)return;it.log=logOf(it,parse(it.log.n),r.x.log,r.o)});
+  DX.set(k,to.x.slot,{log:it.log});
+  g.a.filter(function(r){return r!==to}).map(function(r){return r.x.slot}).sort(function(a,b){return b-a}).forEach(function(sl){DX.remove(k,sl)});
+  return g.a.length}
+return{parse:parse,near:near,can:can,absorb:absorb,groups:groups,merge:merge}
+})();
+</script>
+<script>
 /* ---- Viser data fra Samsung Health på dagens side, med rute når den findes ---- */
 (function(){
 var sh=document.getElementById("shbody");if(!sh||!window.MutationObserver)return;
@@ -3293,7 +3359,14 @@ function drawList(){try{if(!di||typeof selK!=="string"||!selK||typeof DX!=="obje
     if(routes[key])extra=routeSvg(routes[key]);
     else if(has[key]&&ids[key]&&can)extra='<button data-hroute="'+esc(ids[key])+'" data-hkey="'+esc(key)+'" style="display:block;margin:8px 0 2px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--K,#14100E);color:#fff;font:600 14px Inter,Roboto,sans-serif">Vis rute</button>';
     else if(/ km\b/.test(x.log.n)&&window.Android)extra='<div style="margin-top:4px;font-size:12.5px">'+(!can?"Ruten kræver den nyeste APK":!ids[key]?"Tryk Hent nu under Profil for at tjekke, om der er en rute":"Samsung Health har ikke delt en rute for denne træning")+'</div>';
-    row.insertAdjacentHTML("afterend",'<div data-hrow="1" style="margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--mute)">'+esc(x.log.n)+extra+'</div>')})}catch(e){}}
+    row.insertAdjacentHTML("afterend",'<div data-hrow="1" style="margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--mute)">'+esc(x.log.n)+extra+'</div>')});
+  /* flere målinger af samme træning kan samles med ét tryk */
+  if(!di.querySelector("[data-hjoin]")){var add=di.querySelector(".dx-add");if(add)HM.groups(selK).forEach(function(g){
+    add.insertAdjacentHTML("beforebegin",'<button data-hjoin="'+esc(g.t)+'" style="display:block;width:100%;margin:14px 0 4px;min-height:48px;padding:8px 18px;border:0;border-radius:24px;background:var(--K,#14100E);color:#fff;font:600 15px Inter,Roboto,sans-serif">Saml '+g.a.length+' målinger af '+esc(T(g.t).n.toLowerCase())+' til én træning</button>')})}}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-hjoin]");if(!b||!selK)return;e.stopPropagation();
+  var k=selK,u=DX.snap(k),n=HM.merge(k,b.getAttribute("data-hjoin"));if(!n)return;
+  window.__noLogPop=true;try{save()}finally{window.__noLogPop=false}DX.save();render();
+  if(window.__toast)window.__toast(n+" målinger samlet",u)},true);
 if(di)new MutationObserver(drawList).observe(di,{childList:true});
 function redraw(){var c=sh.querySelector("[data-hcard]");if(c)c.remove();draw();if(di){[].forEach.call(di.querySelectorAll("[data-hrow]"),function(n){n.remove()});drawList()}}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-hroute]");if(!b)return;e.stopPropagation();pend=b.getAttribute("data-hkey");b.textContent="Henter rute…";
@@ -3333,7 +3406,10 @@ function isAuto(s){if(s.method===2)return true;if(/\bauto/i.test(s.title||""))re
    er det den, der gælder. Tallene fra Samsung Health lægges på som note i stedet for en kopi. */
 function isH(x){return !!(x.log&&x.log.n&&x.log.n.indexOf("Samsung Health")===0)}
 function mine(k,tid,items,match){if(!tid)return null;var c=items.filter(function(x){return x.s===1&&x.t===tid&&!isH(x)}),u=match[k+"|"+tid]||0;return u<c.length?c[u]:null}
-function adopt(k,m,log,match,tid){if(!m.log||!m.log.n)DX.set(k,m.slot,{log:{v:m.log&&m.log.v!=null?m.log.v:log.v,v2:m.log&&m.log.v2!=null?m.log.v2:log.v2,n:log.n}});
+function adopt(k,m,log,match,tid){var o=HM.parse(log.n);
+  /* har træningen din egen note, huskes tidsrummet, så resten af passets målinger ikke bliver til nye træninger */
+  if(m.log&&m.log.n&&o){var sp=get("trainHealthSpans",{}),q=k+"|"+tid;(sp[q]=sp[q]||[]).push({start:o.start,end:o.end});put("trainHealthSpans",sp)}
+  if(!m.log||!m.log.n)DX.set(k,m.slot,{log:{v:m.log&&m.log.v!=null?m.log.v:log.v,v2:m.log&&m.log.v2!=null?m.log.v2:log.v2,n:log.n}});
   else match[k+"|"+tid]=(match[k+"|"+tid]||0)+1}
 function dedupe(){if(typeof DX!=="object"||!DX.each)return 0;var match=get("trainHealthMatch",{}),n=0,days={};DX.each(function(k){days[k]=1});
   Object.keys(days).forEach(function(k){var guard=0,again=true;
@@ -3344,6 +3420,10 @@ function dedupe(){if(typeof DX!=="object"||!DX.each)return 0;var match=get("trai
   put("trainHealthMatch",match);
   if(n){try{if(typeof save==="function")save();DX.save();if(typeof render==="function")render()}catch(e){}}
   return n}
+/* hører målingen til et pas, hvor din egen note allerede gælder? */
+function inSpan(k,tid,log){var o=HM.parse(log.n),sp=get("trainHealthSpans",{}),a=sp[k+"|"+tid]||[],hit=null;if(!o||!HM.can(tid))return false;
+  a.forEach(function(x){if(!hit&&HM.near(x,o))hit=x});if(!hit)return false;
+  hit.start=Math.min(hit.start,o.start);hit.end=Math.max(hit.end,o.end);put("trainHealthSpans",sp);return true}
 window.__healthFail=function(code){
   if(code==="quiet"){busy=false;return}
   if(code==="perm")state.on=false;
@@ -3352,14 +3432,14 @@ window.__healthFail=function(code){
 window.__healthData=function(b64){var arr;
   try{arr=JSON.parse(decodeURIComponent(escape(atob(b64))))}catch(e){status("Kunne ikke læse data fra Health Connect");return}
   if(typeof DX!=="object"||!DX.add){status("Kunne ikke gemme træningerne");return}
-  var seen=get("trainHealthSeen",{}),match=get("trainHealthMatch",{}),merged=0,added=0,gone=0,skip=0,news=[],ids=get("trainHealthIds",{}),has=get("trainRouteHas",{}),routes=get("trainRoutes",{});
+  var seen=get("trainHealthSeen",{}),match=get("trainHealthMatch",{}),merged=0,joined=0,added=0,gone=0,skip=0,news=[],ids=get("trainHealthIds",{}),has=get("trainRouteHas",{}),routes=get("trainRoutes",{});
   arr.sort(function(a,b){return a.start-b.start}).forEach(function(s){
     if(!s||!s.id||!(s.end>s.start))return;
     var d=new Date(s.start),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
     var tag="kl. "+("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2),items=DX.list(k);
     if(isAuto(s)){skip++;
       /* er den kommet ind tidligere, fjernes den igen */
-      var old=null;items.forEach(function(x){if(!old&&x.log&&x.log.n&&x.log.n.indexOf("Samsung Health")===0&&x.log.n.indexOf(tag)>-1)old=x});
+      var old=null;items.forEach(function(x){if(!old&&x.log&&x.log.n&&x.log.n.indexOf("Samsung Health")===0&&x.log.n.indexOf(tag)>-1&&x.log.n.indexOf(" målinger: ")<0)old=x});
       if(old){DX.remove(k,old.slot);gone++}
       seen[s.id]=k;return}
     var key=k+"@"+tag;ids[key]=s.id;if(s.hasRoute)has[key]=1;if(s.route&&s.route.length>1)routes[key]=s.route;
@@ -3376,19 +3456,24 @@ window.__healthData=function(b64){var arr;
     var t=tid&&typeof T==="function"?T(tid):null,m=t&&t.m&&t.m.u?t.m:null;
     function val(u){return u==="km"?(s.km>0.05?Math.round(s.km*100)/100:null):u==="min"?Math.round(min*100)/100:null}
     var log={v:m?val(m.u):null,v2:m&&m.u2?val(m.u2):null,n:parts.join(" · ")};
+    /* endnu en måling fra samme pas lægges sammen med den, der allerede er der */
+    if(HM.absorb(k,tid,log)||inSpan(k,tid,log)){seen[s.id]=k;joined++;return}
     /* har du selv registreret træningen, bruges din, og tallene herfra lægges på som note */
     var own=mine(k,tid,items,match);
     if(own){adopt(k,own,log,match,tid);seen[s.id]=k;merged++;return}
     /* et planlagt pas af samme type bliver markeret som gennemført i stedet for at få en kopi */
     var slot=-1;items.forEach(function(x){if(slot<0&&tid&&x.t===tid&&x.s==="p")slot=x.slot});
-    if(slot>=0)DX.set(k,slot,{s:1,log:log});else DX.add(k,{t:tid,s:1,log:log});
+    if(slot>=0){var pl=DX.item(k,slot);
+      /* tal, du selv har skrevet på det planlagte pas, beholdes */
+      if(pl.log&&!isH(pl)){DX.set(k,slot,{s:1});adopt(k,DX.item(k,slot),log,match,tid);seen[s.id]=k;merged++;return}
+      if(pl.log)DX.add(k,{t:tid,s:1,log:log});else DX.set(k,slot,{s:1,log:log})}else DX.add(k,{t:tid,s:1,log:log});
     seen[s.id]=k;added++;news.push((t?t.n:(s.label||"Træning"))+" · "+parts.slice(tid||!s.label?1:2).join(" · "))});
   put("trainHealthSeen",seen);put("trainHealthMatch",match);put("trainHealthIds",ids);put("trainRouteHas",has);put("trainRoutes",routes);if(window.__healthCard)window.__healthCard();state.on=true;state.last=Date.now();state.fix=3;
-  if((gone||merged)&&!added){try{if(typeof save==="function")save();DX.save();if(typeof render==="function")render()}catch(e){}}
+  if((gone||merged||joined)&&!added){try{if(typeof save==="function")save();DX.save();if(typeof render==="function")render()}catch(e){}}
   if(added){try{if(typeof save==="function")save();DX.save();if(typeof render==="function")render()}catch(e){}
     /* besked på telefonen, når træningen er kommet ind af sig selv */
     if(!manual&&Android.healthNotify){try{Android.healthNotify(added===1?"Ny træning i kalenderen":added+" nye træninger i kalenderen",added===1?news[0]:news.slice(-4).join("\n"))}catch(e){}}}
-  var dt=new Date();status((added?added+(added===1?" ny træning hentet":" nye træninger hentet"):"Ingen nye træninger")+(gone?" · "+gone+" automatiske fjernet":"")+(merged?" · "+merged+" fandtes i forvejen":"")+" · "+("0"+dt.getHours()).slice(-2)+"."+("0"+dt.getMinutes()).slice(-2))};
+  var dt=new Date();status((added?added+(added===1?" ny træning hentet":" nye træninger hentet"):"Ingen nye træninger")+(gone?" · "+gone+" automatiske fjernet":"")+(merged?" · "+merged+" fandtes i forvejen":"")+(joined?" · "+joined+(joined===1?" måling":" målinger")+" lagt sammen":"")+" · "+("0"+dt.getHours()).slice(-2)+"."+("0"+dt.getMinutes()).slice(-2))};
 function run(interactive){if(busy)return;busy=true;manual=interactive;lastTry=Date.now();
   var since=(state.last&&state.fix===3)?state.last-3*864e5:0,s=document.querySelector("[data-hstat]");if(s)s.textContent=text();
   try{if(interactive)Android.healthConnect(String(since));else Android.healthSync(String(since))}catch(e){status("Kunne ikke hente træninger")}
