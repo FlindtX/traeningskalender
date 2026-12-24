@@ -2075,8 +2075,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.10.2",APP_DATE="23. dec 2026";
+var APP_VERSION="3.11.0",APP_DATE="24. dec 2026";
 var CHANGES=[
+ ["3.11.0","24. dec 2026",["Notifikationer: beskederne om i dag og i morgen viser nu selve passet med distance, pace og øvelser","Påmindelsen sidst på dagen viser kun det, du mangler","Beskeden om i morgen bliver ikke længere fortrængt af andre beskeder","Testbeskeden viser dit næste planlagte pas"]],
  ["3.10.2","23. dec 2026",["Samsung Health: flere korte målinger lige efter hinanden bliver nu til én træning, også når du selv har planlagt eller registreret den","Står der allerede flere målinger på en dag, kan du samle dem med ét tryk under dagens træninger, og du kan fortryde","En måling bliver ikke længere overskrevet, når du krydser øvelser af undervejs"]],
  ["3.10.1","21. dec 2026",["Dagene under Løb og Styrke på programsiden følger nu dine nye programmer"]],
  ["3.10.0","21. dec 2026",["Ny skabelon under + Nyt program: Styrke hjemme med overkrop og mave, onsdag og lørdag","Hvert pas viser øvelser, sæt og startvægt"]],
@@ -3523,7 +3524,7 @@ setTimeout(auto,2500);document.addEventListener("visibilitychange",auto);
 (function(){
 var A=window.Android;
 var GROUPS=[
- ["Dagens plan",[["plan_morning","Morgenbesked","Dagens planlagte pas om morgenen"],["plan_evening","Påmindelse sidst på dagen","Hvis dagens pas ikke er gennemført kl. 18"],["plan_tomorrow","I morgen","Aftenen før et planlagt pas"]]],
+ ["Dagens plan",[["plan_morning","Morgenbesked","Dagens pas med distance, pace og øvelser"],["plan_evening","Påmindelse sidst på dagen","Det du mangler, hvis passet ikke er gennemført kl. 18"],["plan_tomorrow","I morgen","Morgendagens pas, aftenen før kl. 19"]]],
  ["Streak",[["streak_risk","Streak i fare","Fredag og søndag, hvis ugen ikke er klaret"],["streak_saved","Streak reddet","Når ugens første træning er inde"],["streak_record","Ny rekord","Når din streak er længere end nogensinde"]]],
  ["Mål",[["goal_mile","Nedtælling","Ved 100, 50, 30, 14, 7, 3 og 1 dag til et mål"],["goal_done","Mål nået","Når et mål er opnået"],["behind","Bagud på planen","Højst én gang om ugen ved flere missede pas"]]],
  ["Opsummeringer",[["sum_week","Ugen der gik","Søndag aften"],["sum_month","Måneden der gik","Den første i måneden"],["sum_year","Året der gik","Når årsoverblikket er klar i december"]]],
@@ -3549,6 +3550,21 @@ function kms(x){var l=x.log;if(!l)return 0;var t=typeof T==="function"?T(x.t):nu
 function pace(p){var s=Math.round(p*60);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 function sessions(){var a=[];try{DX.each(function(k,it){var d=pk(k);if(!isNaN(d))a.push({k:k,d:d,t:it.t,s:it.s,log:it.log,slot:it.slot})})}catch(e){}return a}
 
+/* et planlagt pas som tekst. Første linje kan være "5 km · Intervaller: ...": distancen hører til navnet, resten til indholdet */
+function pas(x,left){var td=(DX.item(x.k,x.slot)||{}).td||[],n=tname(x.t),L=[];
+  td.forEach(function(o,i){var s=String(o.t||"").trim(),m=i?null:s.match(/^(\d+(?:[.,]\d+)?\s*(?:km|min))(?:\s*·\s*(.+))?$/i);
+    if(m){n+=" "+m[1];s=m[2]||""}
+    if(s&&!(left&&o.d))L.push(s)});
+  return{n:n,lines:L,done:td.filter(function(o){return o.d}).length,all:td.length}}
+function plan(list,left){var P=list.map(function(x){return pas(x,left)}),many=P.length>1;
+  return{title:P.map(function(p){return p.n}).join(" og "),text:P.map(function(p){
+    var l=p.lines.slice();if(left&&p.done&&p.done<p.all)l.unshift(p.done+" af "+p.all+" klaret. Du mangler:");
+    if(many&&l.length)l.unshift(p.n+":");return l.join("\n")}).filter(Boolean).join("\n")}}
+/* det næste planlagte pas, til testbeskeden */
+function nextPlan(now){var t0=mid(now),pl=sessions().filter(function(x){return x.s==="p"&&x.d>=t0}).sort(function(a,b){return a.d-b.d});if(!pl.length)return null;
+  var d=pl[0].d,n=Math.round((d-t0)/864e5),p=plan(pl.filter(function(x){return x.k===pl[0].k}));
+  return{title:(n===0?"I dag":n===1?"I morgen":DAYS[d.getDay()].charAt(0).toUpperCase()+DAYS[d.getDay()].slice(1)+" "+d.getDate()+". "+MONS[d.getMonth()])+": "+p.title,text:p.text||"Passet står på planen."}}
+
 /* ---------- hvad skal der sendes lige nu? ---------- */
 function decide(now){var out=[],h=now.getHours(),today=mid(now),tk=kOf(today),dow=today.getDay();
   function add(key,rule,title,text){if(on(rule)&&!st.sent[key])out.push({key:key,rule:rule,title:title,text:text})}
@@ -3556,12 +3572,14 @@ function decide(now){var out=[],h=now.getHours(),today=mid(now),tk=kOf(today),do
   var mon=monOf(today),wkKey=kOf(mon),weeks={};dn.forEach(function(x){weeks[kOf(monOf(x.d))]=1});
   var thisW=dn.filter(function(x){return x.d>=mon&&x.d<addD(mon,7)}),prev=0;for(var w=addD(mon,-7);weeks[kOf(w)];w=addD(w,-7))prev++;
   var streak=thisW.length?prev+1:prev;
-  function names(list){var s=[];list.forEach(function(x){var n=tname(x.t);if(s.indexOf(n)<0)s.push(n)});return s.join(" og ")}
   /* dagens plan */
   var pToday=pl.filter(function(x){return x.k===tk}),pTom=pl.filter(function(x){return x.k===kOf(addD(today,1))});
-  if(pToday.length&&h>=6&&h<12)add("m-"+tk,"plan_morning","I dag: "+names(pToday),pToday.length>1?pToday.length+" pas står på planen i dag.":"Dit pas står på planen i dag.");
-  if(pToday.length&&h>=18)add("e-"+tk,"plan_evening","Dit pas venter stadig",names(pToday)+" er planlagt i dag og ikke gennemført endnu.");
-  if(pTom.length&&h>=19)add("t-"+tk,"plan_tomorrow","I morgen: "+names(pTom),"Så er du klar til i morgen.");
+  var pD=plan(pToday),pE=plan(pToday,true),pT=plan(pTom);
+  if(pToday.length&&h>=6&&h<12)add("m-"+tk,"plan_morning","I dag: "+pD.title,pD.text||(pToday.length>1?pToday.length+" pas står på planen i dag.":"Dit pas står på planen i dag."));
+  if(pToday.length&&h>=18)add("e-"+tk,"plan_evening","Venter stadig: "+pE.title,pE.text||"Planlagt i dag og ikke gennemført endnu.");
+  if(pTom.length&&h>=19)add("t-"+tk,"plan_tomorrow","I morgen: "+pT.title,pT.text||"Så er du klar til i morgen.");
+  /* pladser, som andre beskeder ikke må bruge, fordi aftenens besked om i morgen ikke er sendt endnu */
+  var keep=pTom.length&&on("plan_tomorrow")&&!st.sent["t-"+tk]?1:0;
   /* streak */
   if(!thisW.length&&prev>=1){
     if((dow===5||dow===6)&&h>=10)add("r-"+wkKey,"streak_risk","Din streak er i fare","Du mangler én træning for at holde "+(prev+1)+" uger i træk. Du har til søndag.");
@@ -3596,7 +3614,7 @@ function decide(now){var out=[],h=now.getHours(),today=mid(now),tk=kOf(today),do
   var wm=past.filter(function(x){return mins(x)>0});
   if(wm.length>=6){var last=wm[0],ref=wm.slice(1,11).map(mins).sort(function(a,b){return a-b}),med=ref[Math.floor(ref.length/2)];
     if(last.d>=addD(today,-1)&&mins(last)>=med*1.3&&mins(last)-med>=10)add("gd-"+last.k+"-"+last.slot,"good","Godt gået",tname(last.t)+" på "+Math.round(mins(last))+" min. Det er længere, end du plejer.")}
-  return{out:out,streak:streak}}
+  return{out:out,streak:streak,keep:keep}}
 
 function quiet(h){var a=st.q[0],b=st.q[1];if(a===b)return false;return a<b?(h>=a&&h<b):(h>=a||h<b)}
 function remember(){try{(typeof GOALS==="object"?GOALS:[]).forEach(function(g){if(g&&g.id&&(typeof geff==="function"?geff(g):g.a))st.goals[g.id]=1})}catch(e){}}
@@ -3605,7 +3623,9 @@ function run(now){now=now||new Date();if(!A||!A.notify||typeof DX!=="object")ret
     r.out.forEach(function(o){st.sent[o.key]=now.getTime()});st.base=now.getTime();st.maxStreak=Math.max(st.maxStreak||0,r.streak);remember();store();return[]}
   if(quiet(now.getHours()))return[];
   if(st.day.d!==tk)st.day={d:tk,n:0};
-  r.out.forEach(function(o){if(st.day.n>=3)return;try{A.notify(o.rule,o.title,o.text)}catch(e){return}st.sent[o.key]=now.getTime();st.day.n++;sentNow.push(o)});
+  r.out.forEach(function(o){var pl=o.rule.indexOf("plan_")===0;if(st.day.n>=(pl||st.sent["t-"+tk]?3:3-r.keep))return;
+    /* morgenens besked afløser aftenens "I morgen", så der ikke står to om samme pas */
+    try{A.notify(o.rule==="plan_tomorrow"?"plan_morning":o.rule,o.title,o.text)}catch(e){return}st.sent[o.key]=now.getTime();st.day.n++;sentNow.push(o)});
   if(r.streak>(st.maxStreak||0)&&(r.streak<3||st.sent["sr-"+r.streak]||!on("streak_record")))st.maxStreak=r.streak;
   remember();var lim=now.getTime()-400*864e5;Object.keys(st.sent).forEach(function(k){if(st.sent[k]<lim)delete st.sent[k]});store();return sentNow}
 /* kaldes af telefonen cirka en gang i timen, også når appen er lukket */
@@ -3630,7 +3650,7 @@ function open(){if(!el){el=document.createElement("div");el.id="ntf";el.setAttri
     el.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-n]"),k=b&&b.getAttribute("data-n");if(!k)return;
       if(k==="close"){el.hidden=true;return}
       if(k==="ask"){try{A.askNotify()}catch(x){}setTimeout(draw,2500);return}
-      if(k==="test"){try{A.notify("test","Testbesked fra Træning","Sådan ser en besked ud.")}catch(x){}b.textContent=allowed()?"Sendt. Kig i toppen af skærmen":"Telefonen tillader ikke beskeder";return}
+      if(k==="test"){var np=null;try{np=nextPlan(new Date())}catch(x){}try{A.notify("test",np?np.title:"Testbesked fra Træning",np?np.text:"Sådan ser en besked ud. Du har ingen planlagte pas.")}catch(x){}b.textContent=allowed()?"Sendt. Kig i toppen af skærmen":"Telefonen tillader ikke beskeder";return}
       var v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",v?"true":"false");if(k==="all")st.all=v;else st.on[k]=v;store()});
     el.addEventListener("change",function(e){var s=e.target.closest("[data-q]");if(!s)return;st.q[+s.getAttribute("data-q")]=+s.value;store()});
     ["touchstart","touchmove","touchend"].forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
