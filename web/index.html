@@ -974,7 +974,9 @@ input::placeholder,textarea::placeholder{color:rgba(20,16,14,.38)!important}
 .dx-tft small{font-size:11.5px;color:rgba(20,16,14,.5)}
 .dx-tft button{flex:none;border:0;background:var(--K);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .dx-it.ted .ex-add,.dx-it.ted .ex-v{display:none}
-.dx-tdel{flex:none;width:30px;height:30px;margin-left:4px;border:0;border-radius:50%;background:var(--G1);color:rgba(20,16,14,.6);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dx-tdel{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;width:36px;min-height:40px;margin:-6px 0 -6px -10px;padding:0;border:0;background:none;color:rgba(20,16,14,.6);font:inherit;cursor:pointer}
+.dx-tdel i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--G2);font-style:normal;font-size:11px;font-weight:700}
+.dx-tdel:active i{background:var(--R);color:#fff}
 /* ---- Udvikling → Programmer ---- */
 #pgbody.dv-pr>.gl,#pgbody.dv-pr>[data-gnew],#pgbody.dv-pr>.dv-colh.l{display:none!important}
 #dvprog{animation:rise .45s var(--ios) backwards}
@@ -2044,7 +2046,7 @@ var S=[
  {i:"👋",t:"Velkommen",p:"Træningskalender holder styr på din træning: hvad du har planlagt, hvad du har gennemført, og hvor langt du er fra dine mål.<br><br>Stryg til siden eller tryk på Næste for at se, hvordan det virker."},
  {i:"🗓️",t:"Kalenderen",p:"Kalenderen viser én måned ad gangen. Skift måned med ‹ og ›, og tryk på <b>I dag</b> for at komme tilbage.",x:'<div class="gd-leg"><span><i class="gd-c gd-today">27</i>I dag</span><span><i class="gd-c gd-plan">29</i>Planlagt</span><span><i class="gd-c gd-done"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></i>Gennemført</span><span><i class="gd-c gd-miss">✕</i>Ikke gennemført</span><span><i class="gd-c gd-dot">12</i>Huskeliste</span></div>'},
  {i:"✅",t:"Marker en træning",p:"Tryk på en planlagt dag, når du har trænet – så bliver den til en kugle med flueben. Tryk igen for at fortryde.<br><br>Har dagen en huskeliste med øvelser, vises den under kalenderen, hvor du sætter flueben ved øvelserne.<br><br><b>Flere træninger samme dag:</b> tryk på dagen, så ser du dem alle i dagens boks og markerer hver for sig. En ring som <b>1/3</b> viser, hvor mange du har klaret."},
- {i:"📝",t:"Planlæg træning",p:"<b>Tryk på en tom dag</b> i kalenderen for hurtigt at tilføje en træning. Hold fingeren på en dag for at rette eller fjerne den.<br><br>Under hver træning i dagens boks kan du trykke på <b>+ Tilføj øvelse</b> og skrive øvelser som Bænk eller Armbøjninger – eller vælge et forslag.<br><br>Under <b>+ Program</b> og blyanten ved en træningstype laver du faste træninger, der gentages hver uge.<br><br><b>Enkelte dage:</b> vælg de dage i kalenderen, hvor du vil træne.<br><b>Gentagelser:</b> lav faste ugedage med øvelser, der kommer igen hver uge."},
+ {i:"📝",t:"Planlæg træning",p:"<b>Tryk på en tom dag</b> i kalenderen for hurtigt at tilføje en træning. Hold fingeren på en dag for at rette eller fjerne den.<br><br>Under hver træning i dagens boks kan du trykke på <b>+ Tilføj øvelse</b> og skrive øvelser som Bænk eller Armbøjninger – eller vælge et forslag. Tryk på <b>✕</b> ud for en øvelse for at slette den fra dagen.<br><br>Under <b>+ Program</b> og blyanten ved en træningstype laver du faste træninger, der gentages hver uge.<br><br><b>Enkelte dage:</b> vælg de dage i kalenderen, hvor du vil træne.<br><b>Gentagelser:</b> lav faste ugedage med øvelser, der kommer igen hver uge."},
  {i:"📏",t:"Måling pr. øvelse",p:"Tryk på <b>+ måling</b> ved en øvelse i dagens boks – eller ved øvelsen under <b>Ret program</b> – og vælg, hvad du vil logge: sæt × gentagelser × kg, tid, distance eller din egen enhed.<br><br>Når du sætter flueben ved øvelsen, står sidste gangs tal klar. Ret dem med + og −. Slår du din bedste, får du et <b>Ny rekord</b>-mærke, og under <b>Udvikling → Programmer</b> kan du følge hver øvelse med graf."},
  {i:"🏷️",t:"Træningstyper",p:"Under <b>+</b> → <b>Opret</b> laver du en ny type med ikon, navn og farve.<br><br>Blyanten ved en type bruger du til at rette navn, ikon og farve – eller til at slette typen."},
  {i:"🎯",t:"Mål",p:"Tryk på <b>Udvikling</b> i bunden, vælg <b>Mål</b> og tryk på <b>+ Nyt mål</b>. Målet vises øverst i kalenderen med en nedtælling.<br><br>Når du har klaret det, trykker du på målet og derefter på <b>Marker som nået</b>. Nåede mål gemmes under Profil."},
@@ -2075,8 +2077,9 @@ if(!seen)setTimeout(open,2600);
 </script>
 <script>
 (function(){
-var APP_VERSION="3.11.0",APP_DATE="24. dec 2026";
+var APP_VERSION="3.12.0",APP_DATE="26. dec 2026";
 var CHANGES=[
+ ["3.12.0","26. dec 2026",["Slet en øvelse direkte i dagens boks med ✕ ud for øvelsen","Fortryd sætter øvelsen tilbage med flueben og måling"]],
  ["3.11.0","24. dec 2026",["Notifikationer: beskederne om i dag og i morgen viser nu selve passet med distance, pace og øvelser","Påmindelsen sidst på dagen viser kun det, du mangler","Beskeden om i morgen bliver ikke længere fortrængt af andre beskeder","Testbeskeden viser dit næste planlagte pas"]],
  ["3.10.2","23. dec 2026",["Samsung Health: flere korte målinger lige efter hinanden bliver nu til én træning, også når du selv har planlagt eller registreret den","Står der allerede flere målinger på en dag, kan du samle dem med ét tryk under dagens træninger, og du kan fortryde","En måling bliver ikke længere overskrevet, når du krydser øvelser af undervejs"]],
  ["3.10.1","21. dec 2026",["Dagene under Løb og Styrke på programsiden følger nu dine nye programmer"]],
@@ -2536,8 +2539,8 @@ function openEdit(k,slot){var it=DX.item(k,slot);if(!it)return;S={k:k,slot:slot,
 var opT=null;function show(){el.classList.add("opening");draw();el.hidden=false;el.classList.remove("out");clearTimeout(opT);opT=setTimeout(function(){el.classList.remove("opening")},560)}
 function close(){el.classList.add("out");setTimeout(function(){el.hidden=true;el.classList.remove("out");el.innerHTML=""},260);S=null}
 var tt=null,undo=null;
-function showToast(txt,u){undo=u;toast.innerHTML='<span>'+txt+'</span>'+(u?'<button data-qundo="1">Fortryd</button>':'');toast.hidden=false;toast.classList.remove("out");clearTimeout(tt);tt=setTimeout(hideToast,4500)}
-window.__toast=showToast;
+function showToast(txt,u,ms){undo=u;toast.innerHTML='<span>'+txt+'</span>'+(u?'<button data-qundo="1">Fortryd</button>':'');toast.hidden=false;toast.classList.remove("out");clearTimeout(tt);tt=setTimeout(hideToast,ms||4500)}
+window.__toast=showToast;window.__toastLive=function(u){return !!u&&undo===u};
 function hideToast(){toast.classList.add("out");setTimeout(function(){toast.hidden=true;toast.classList.remove("out")},250);undo=null}
 el.addEventListener("click",function(ev){var t=ev.target,b=t.closest("button");if(t===el){close();return}if(!b||!S)return;
  if(b.hasAttribute("data-qt")){S.t=b.getAttribute("data-qt");if(S.p&&!progs(S.t).some(function(g){return g.id===S.p}))S.p="";S.del=false;draw();return}
@@ -2556,7 +2559,7 @@ el.addEventListener("click",function(ev){var t=ev.target,b=t.closest("button");i
   close();selK=k;commit();
   if(st===1&&!wasDone)maybeLog(k,slot);
   var dd=pk(k);showToast(e(x.e)+" "+e(x.n)+(edit?" opdateret ":" tilføjet ")+WD[dd.getDay()]+" "+dd.getDate()+". "+MO[dd.getMonth()].slice(0,3),snap)}});
-toast.addEventListener("click",function(ev){if(ev.target.closest("[data-qundo]")&&undo){var u=undo;hideToast();DX.restore(u);commit()}});
+toast.addEventListener("click",function(ev){if(ev.target.closest("[data-qundo]")&&undo){var u=undo;hideToast();if(typeof u==="function"){u();return}DX.restore(u);commit()}});
 ["touchstart","touchmove","touchend"].forEach(function(n){el.addEventListener(n,function(ev){ev.stopPropagation()},{passive:true})});
 
 /* ---------- tryk og langt tryk i kalenderen ---------- */
@@ -3045,7 +3048,11 @@ window.EXM={raw:function(){return {exm:JSON.parse(JSON.stringify(CFG)),exl:JSON.
  setRaw:function(m,l){CFG=(m&&typeof m==="object")?JSON.parse(JSON.stringify(m)):{};LOG=(l&&typeof l==="object")?JSON.parse(JSON.stringify(l)):{};persist()},
  devHTML:devHTML,parseName:parseName,cfg:cfg,fmt:fmt,convertAll:convertAll,groups:groups,logsOf:logsOf,
  names:function(tid){return Object.keys(CFG).filter(function(q){return q.indexOf(tid+"|")===0}).map(function(q){return CFG[q].n||q.slice(tid.length+1)})},
- dropLog:function(k,tid,name){var key=lk(k,tid,name);if(LOG[key]){delete LOG[key];store()}}};
+ dropLog:function(k,tid,name){var key=lk(k,tid,name),v=LOG[key]||null;if(v){delete LOG[key];store()}return v},
+ putLog:function(k,tid,name,v){var key=lk(k,tid,name);if(v&&!LOG[key]){LOG[key]=v;store()}},
+ /* en øvelse er fjernet fra (d=-1) eller sat ind på (d=1) plads i: den åbne måling følger sin egen øvelse */
+ shift:function(k,slot,i,d){if(!exOpen)return;var q=exOpen.split("|"),n=+q[2];if(q[0]!==k||+q[1]!==slot)return;
+  if(d<0&&n===i)exOpen=null;else if(d<0?n>i:n>=i)exOpen=k+"|"+slot+"|"+(n+d)}};
 })();
 </script>
 <script>
@@ -3067,9 +3074,9 @@ function decorate(){var d=document.getElementById("dayinfo");if(!d||!selK||!wind
  d.querySelectorAll(".dx-it").forEach(function(box){var c=box.querySelector("[data-dxc]");if(!c||box.querySelector(".dx-tadd,.dx-tbox"))return;
   var slot=+c.getAttribute("data-dxc"),it=DX.item(k,slot);if(!it)return;var open=ed===k+"|"+slot,anchor=box.querySelector(".dx-tds")||box.querySelector(".dx-r");if(!anchor)return;
   box.classList.toggle("ted",open);
+  box.querySelectorAll(".dx-tds .td").forEach(function(row){var b=row.querySelector("[data-dxt]");if(!b)return;var q=b.getAttribute("data-dxt"),o=it.td[+q.split("|")[1]];if(!o)return;
+   row.insertAdjacentHTML("beforeend",'<button class="dx-tdel" data-tdel="'+q+'" aria-label="Slet '+e(o.t)+'"><i>✕</i></button>')});
   if(!open){anchor.insertAdjacentHTML("afterend",'<button class="dx-tadd" data-tadd="'+slot+'">+ Tilføj øvelse</button>');return}
-  box.querySelectorAll(".dx-tds .td").forEach(function(row){var b=row.querySelector("[data-dxt]");if(!b)return;var i=+b.getAttribute("data-dxt").split("|")[1];
-   row.insertAdjacentHTML("beforeend",'<button class="dx-tdel" data-tdel="'+slot+'|'+i+'" aria-label="Fjern øvelsen">✕</button>')});
   var have={};it.td.forEach(function(o){have[nm(o.t)]=1});var sg=sugg(it.t,have),x=T(it.t)||{n:""};
   anchor.insertAdjacentHTML("afterend",'<div class="dx-tbox"><div class="dx-tin"><input id="tdin" type="text" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="Fx Bænk eller Armbøjninger" aria-label="Ny øvelse"><button data-taddgo="'+slot+'">Tilføj</button></div>'
    +(sg.length?'<div class="dx-sug">'+sg.map(function(n){return '<button data-tsug="'+slot+'" data-tname="'+e(n)+'">'+e(n)+'</button>'}).join("")+'</div>':'')
@@ -3079,14 +3086,27 @@ function focusIn(){var i=document.getElementById("tdin");if(i){try{i.focus({prev
 function addName(slot,name){name=String(name||"").trim();if(!name||!selK)return false;var it=DX.item(selK,slot);if(!it)return false;
  if(it.td.some(function(o){return nm(o.t)===nm(name)}))return false;
  var td=it.td.map(function(o){return {t:o.t,d:!!o.d}});td.push({t:name,d:false});DX.set(selK,slot,{td:td});commit();return true}
+/* slet med ét tryk; Fortryd sætter alt tilbage, der er slettet, mens beskeden har stået fremme */
+var gone=[];
+function copy(td){return td.map(function(o){return {t:o.t,d:!!o.d}})}
+function undel(){var l=gone;gone=[];for(var j=l.length-1;j>=0;j--){var g=l[j],it=DX.item(g.k,g.slot);if(!it||it.t!==g.t)continue;
+  var td=copy(it.td),i=Math.min(g.i,td.length);td.splice(i,0,{t:g.o.t,d:!!g.o.d});DX.set(g.k,g.slot,{td:td});
+  if(window.EXM){EXM.putLog(g.k,g.t,g.o.t,g.log);EXM.shift(g.k,g.slot,i,1)}}
+ commit()}
+function del(slot,i){var k=selK,it=DX.item(k,slot);if(!it||!it.td[i])return;var o=it.td[i],td=copy(it.td),log=null;td.splice(i,1);
+ /* målingen hører til øvelsens navn, så den bliver, hvis samme øvelse også står et andet sted på dagen */
+ var again=td.some(function(x){return nm(x.t)===nm(o.t)})||DX.list(k).some(function(x){return x.slot!==slot&&x.t===it.t&&x.td.some(function(y){return nm(y.t)===nm(o.t)})});
+ if(window.EXM){if(!again)log=EXM.dropLog(k,it.t,o.t);EXM.shift(k,slot,i,-1)}
+ if(!window.__toastLive||!window.__toastLive(undel))gone=[];
+ gone.push({k:k,slot:slot,t:it.t,i:i,o:o,log:log});DX.set(k,slot,{td:td});commit();
+ var n=o.t.length>32?o.t.slice(0,30).trim()+"…":o.t;
+ if(window.__toast)window.__toast(gone.length>1?gone.length+" øvelser slettet":e(n)+" slettet",undel,8000)}
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("#dayinfo [data-tadd],#dayinfo [data-taddgo],#dayinfo [data-tsug],#dayinfo [data-tdel],#dayinfo [data-tdone]");if(!t||!selK)return;ev.stopPropagation();
  if(t.hasAttribute("data-tadd")){ed=selK+"|"+t.getAttribute("data-tadd");window.drawDay();focusIn();return}
  if(t.hasAttribute("data-tdone")){ed=null;window.drawDay();return}
  if(t.hasAttribute("data-taddgo")){var inp=document.getElementById("tdin");if(inp&&inp.value.trim()){addName(+t.getAttribute("data-taddgo"),inp.value)}focusIn();return}
  if(t.hasAttribute("data-tsug")){addName(+t.getAttribute("data-tsug"),t.getAttribute("data-tname"));return}
- if(t.hasAttribute("data-tdel")){var q=t.getAttribute("data-tdel").split("|"),slot=+q[0],i=+q[1],it=DX.item(selK,slot);if(!it||!it.td[i])return;
-  var o=it.td[i];if(window.EXM&&EXM.dropLog)EXM.dropLog(selK,it.t,o.t);
-  var td=it.td.map(function(x){return {t:x.t,d:!!x.d}});td.splice(i,1);DX.set(selK,slot,{td:td});commit()}},true);
+ if(t.hasAttribute("data-tdel")){var q=t.getAttribute("data-tdel").split("|");del(+q[0],+q[1])}},true);
 document.addEventListener("keydown",function(ev){if(ev.key!=="Enter"||!ev.target||ev.target.id!=="tdin")return;ev.preventDefault();var b=document.querySelector("#dayinfo [data-taddgo]");if(!b)return;
  if(ev.target.value.trim())addName(+b.getAttribute("data-taddgo"),ev.target.value);focusIn()},true);
 })();
